@@ -48,9 +48,12 @@ class PowerBIProjectArchiveTest(unittest.TestCase):
             self.assertEqual(param['fieldExpr']['Column']['Property'],'Route')
             self.assertEqual(sum(n.endswith('/visual.json') for n in z.namelist()),52)
             cause_page=pages['pageOrder'][4]
-            cause_visuals=[read(z,prefix+cause_page+'/visuals/'+v+'/visual.json')
-                           for v in __import__('os').listdir(ROOT/'powerbi'/'v2'/f'{NAME}.Report'/'definition'/'pages'/cause_page/'visuals')]
-            self.assertTrue(any(v['visual']['visualType']=='barChart' and 'Series' in v['visual'].get('query',{}).get('queryState',{}) for v in cause_visuals))
+            self.assertEqual(read(z,prefix+cause_page+'/page.json')['displayName'],'Delay Causes')
+            cause_visuals=[read(z,n) for n in z.namelist()
+                           if n.startswith(f'{prefix}{cause_page}/visuals/') and n.endswith('visual.json')]
+            self.assertTrue(any(v['visual']['visualType']=='barChart'
+                                and 'Series' in v['visual'].get('query',{}).get('queryState',{})
+                                for v in cause_visuals))
             fact=z.read(f'{NAME}.SemanticModel/definition/tables/Fact Orders.tmdl').decode()
             for column in ('Carrier Date','Shipping Limit Date','Handoff Delay Days','Delay Cause'):
                 self.assertIn(f"column '{column}'",fact)
