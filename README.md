@@ -2,9 +2,13 @@
 
 An independent data analysis case study using Olist's anonymized Brazilian e-commerce data. It is not commissioned by or affiliated with Olist. The analysis covers orders purchased January 2017 through August 2018; it does not describe Olist today.
 
-**[Open the interactive dashboard](https://ashrafsharif953.github.io/olist-late-delivery-analysis/)** · **[Watch the 2:13 demo](https://ashrafsharif953.github.io/olist-late-delivery-analysis/demo.html)** · [Read the executive summary](EXECUTIVE_SUMMARY.md)
+| Start here | Review or build |
+|---|---|
+| [Interactive browser dashboard](https://ashrafsharif953.github.io/olist-late-delivery-analysis/) · [2:13 demo](https://ashrafsharif953.github.io/olist-late-delivery-analysis/demo.html) | [Power BI 2.0 native project](powerbi/v2/README.md) · [Windows setup guide](POWERBI_GUIDE.md) |
+| [Executive brief PDF](powerbi/v2/EXECUTIVE_BRIEF.pdf) · [Full case report](Olist_Case_Study.pdf) | [Illustrative page designs](powerbi/v2/mockups/README.md) (not Desktop screenshots) |
+| [Business recommendations](BUSINESS_RECOMMENDATIONS.md) · [SQL documentation](SQL_DOCS.md) | [Data dictionary](powerbi/v2/DATA_DICTIONARY.md) · [Methodology](powerbi/v2/METHODOLOGY.md) · [DAX reference](powerbi/v2/DAX_REFERENCE.md) · [Limitations](powerbi/v2/LIMITATIONS.md) |
 
-[Full six-page report](Olist_Case_Study.pdf) · [Business recommendations](BUSINESS_RECOMMENDATIONS.md) · [Native Power BI Project 2.0](powerbi/v2/README.md) · [Power BI Desktop build guide](POWERBI_GUIDE.md) · [SQL documentation](SQL_DOCS.md)
+**Verification:** 96,203 order rows, 3,847 monthly-route cells and 10 filter scenarios reconciled offline. The [quality log](powerbi/v2/quality_report.json) lists nulls, flags and expected counts. The native project still needs a Power BI Desktop test on Windows for refresh, DAX and drillthrough.
 
 **Business question:** Where should a marketplace operations team start auditing late deliveries, and how sensitive is the relationship between late arrival and low reviews to when customers answered?
 
@@ -41,6 +45,8 @@ python -m src.analyze
 python -m src.figures
 python -m src.report
 python -m src.build_dashboard
+python -m src.build_powerbi_data --data raw --out raw/olist_powerbi_orders.csv
+python -m src.powerbi_quality --fact raw/olist_powerbi_orders.csv
 ```
 
 `data_manifest.json` pins SHA-256 fingerprints for each input. The pipeline stops if they differ; inspect any new release first. `--allow-source-changes` is for exploration, not for recreating this fixed-scope case. The report prose refers to the pinned snapshot.
