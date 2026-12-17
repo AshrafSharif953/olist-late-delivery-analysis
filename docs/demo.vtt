@@ -1,0 +1,138 @@
+WEBVTT
+
+00:00:00.080 --> 00:00:02.876
+What happens when you ask a customer
+
+00:00:02.876 --> 00:00:05.672
+to rate a delivery before it arrives?
+
+00:00:05.672 --> 00:00:08.867
+This independent portfolio project starts with that
+question.
+
+00:00:08.867 --> 00:00:13.260
+It uses real, anonymized orders from Olist, a Brazilian
+e-commerce marketplace.
+
+00:00:13.260 --> 00:00:18.053
+We look at purchases from January twenty seventeen through
+August twenty eighteen.
+
+00:00:18.053 --> 00:00:22.047
+The goal is twofold: find the delivery routes worth
+investigating,
+
+00:00:22.047 --> 00:00:26.440
+and check whether review timing changes the story about
+late orders.
+
+00:00:27.330 --> 00:00:32.203
+Five source files came into Python: orders, customers,
+items, sellers, and reviews.
+
+00:00:32.203 --> 00:00:35.857
+The pipeline checks keys and joins before producing one
+
+00:00:35.857 --> 00:00:39.918
+row per order, then reconciles the headline counts in
+SQLite.
+
+00:00:39.918 --> 00:00:44.791
+The final delivered cohort contains ninety-six thousand,
+two hundred and three orders.
+
+00:00:44.791 --> 00:00:48.851
+Six point eight percent arrived after the estimated
+calendar date.
+
+00:00:48.851 --> 00:00:51.288
+An order that arrived on its
+
+00:00:51.288 --> 00:00:54.130
+estimated day still counts as on time.
+
+00:00:54.997 --> 00:00:57.804
+To use the dashboard, choose a purchase period and
+
+00:00:57.804 --> 00:01:00.923
+use the origin and destination selectors to narrow the
+route.
+
+00:01:00.923 --> 00:01:03.418
+The headline numbers and monthly chart update together.
+
+00:01:03.418 --> 00:01:05.913
+The route table shows both count and rate,
+
+00:01:05.913 --> 00:01:08.720
+because the biggest route isn't always the biggest
+problem.
+
+00:01:08.720 --> 00:01:12.151
+São Paulo to Rio de Janeiro carried eight point five
+percent
+
+00:01:12.151 --> 00:01:15.894
+of assigned orders, but seventeen point six percent of
+their late deliveries.
+
+00:01:15.894 --> 00:01:19.637
+That's the first route I'd examine, using recent handoff
+and carrier data.
+
+00:01:20.497 --> 00:01:22.849
+The review comparison uses the same
+
+00:01:22.849 --> 00:01:25.593
+mix of delivery speeds and purchase quarters.
+
+00:01:25.593 --> 00:01:28.337
+With all answer timings included, the low-rating
+
+00:01:28.337 --> 00:01:31.081
+gap was twenty-two point nine percentage points.
+
+00:01:31.081 --> 00:01:33.433
+Restricting to answers at or after
+
+00:01:33.433 --> 00:01:36.177
+recorded delivery, it was two point eight.
+
+00:01:36.177 --> 00:01:39.313
+That doesn't mean late delivery has little effect.
+
+00:01:39.313 --> 00:01:41.665
+The group of customers answering changes.
+
+00:01:41.665 --> 00:01:45.977
+Keep pre-delivery feedback separate from post-delivery
+ratings when comparing service quality.
+
+00:01:46.830 --> 00:01:50.395
+Start with the executive summary, then open the dashboard
+to explore.
+
+00:01:50.395 --> 00:01:53.311
+The repository has the charts, report, SQL notes, and
+
+00:01:53.311 --> 00:01:56.552
+instructions to rebuild the results from the original
+public files.
+
+00:01:56.552 --> 00:01:59.468
+It also has a Power B I Desktop guide
+
+00:01:59.468 --> 00:02:02.384
+if you want to make a Windows version yourself.
+
+00:02:02.384 --> 00:02:06.273
+This is a historical case study, not a claim about Olist
+today.
+
+00:02:06.273 --> 00:02:09.189
+The important lesson is simple: look at when the
+
+00:02:09.189 --> 00:02:12.430
+feedback was collected before you decide what a rating
+means.
+
