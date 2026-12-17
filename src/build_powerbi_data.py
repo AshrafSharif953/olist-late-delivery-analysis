@@ -12,7 +12,8 @@ from src.analyze import make_cohort, read_tables, require
 
 ROOT = Path(__file__).resolve().parents[1]
 HEADER = ['Order Key','Purchase Date','Estimated Date','Delivery Date','Route Key',
-          'Delivery Status','Delivery Days','Days vs Estimate','Review Score']
+          'Delivery Status','Delivery Days','Days vs Estimate','Review Score',
+          'Carrier Date','Shipping Limit Date','Handoff Delay Days','Delay Cause']
 
 
 def make_fact(data):
@@ -30,6 +31,10 @@ def make_fact(data):
         'Delivery Days': orders.transit_days,
         'Days vs Estimate': orders.delay_days,
         'Review Score': orders.review_score.astype('Int64'),
+        'Carrier Date': orders.carrier.dt.strftime('%Y-%m-%d'),
+        'Shipping Limit Date': orders.handoff_limit.dt.strftime('%Y-%m-%d'),
+        'Handoff Delay Days': orders.handoff_days.astype('Int64'),
+        'Delay Cause': orders.delay_cause,
     })
     require(list(fact.columns)==HEADER and fact['Order Key'].is_unique,'Fact grain invalid')
     meta=json.loads((ROOT/'output'/'summary.json').read_text())
@@ -39,6 +44,10 @@ def make_fact(data):
     require(int(assigned.sum())==meta['total_route_orders'] and int((assigned&late).sum())==meta['total_route_late'],'Assigned cohort differs from report')
     routes=fact.groupby('Route Key')['Delivery Status'].agg(orders='size',late=lambda x:x.eq('Late').sum())
     require(tuple(routes.loc['SP|RJ'])==(8111,1152),'Known route check failed')
+    require(fact['Delay Cause'].value_counts().to_dict()==meta['delay_cause_counts'],'Delay-cause counts differ from the analysis outputs')
+    priority=fact[fact['Route Key'].eq('SP|RJ')&fact['Delivery Status'].eq('Late')]
+    require(int(priority['Delay Cause'].isin(['Seller handoff only','Both']).sum())==meta['sp_rj_seller_attributable'],'Route seller attribution differs')
+    require(int(priority['Delay Cause'].isin(['Transit only','Both']).sum())==meta['sp_rj_transit_attributable'],'Route transit attribution differs')
     return fact
 
 

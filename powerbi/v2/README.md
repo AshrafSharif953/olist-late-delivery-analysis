@@ -10,7 +10,7 @@
 | [Methodology](METHODOLOGY.md) | Scope, calendar-day rules, denominator choices and verification |
 | [DAX reference](DAX_REFERENCE.md) | All 19 formulas, exactly as in the TMDL |
 | [Limitations](LIMITATIONS.md) | Data, comparability, deployment and license boundaries |
-| [Quality log](quality_report.json) | Missing values, outliers, invalid checks and 10 filter scenarios |
+| [Quality log](quality_report.json) | Missing values, outliers, invalid checks and 13 filter scenarios |
 
 ![Executive Overview illustrative mockup, not a Power BI screenshot](mockups/01-executive-overview.png)
 
@@ -34,14 +34,21 @@ python -m src.build_powerbi_data --data raw --out raw/olist_powerbi_orders.csv
 
 The generator checks the manifest and order-grain totals. It emits synthetic keys and does not copy original order, customer or seller IDs, free-text reviews, names, street addresses or city-level detail. It writes local rows with dates, route, delivered status, calendar-day metrics and the selected star rating. No order rows are embedded in the public TMDL or in the public source ZIP.
 
+### Why orders were late
+
+A late order is split by the stage that missed its own deadline. **22.3%** of late orders involve a carrier handoff after the earliest item shipping deadline and **87.4%** involve transit beyond the window that deadline left; the two labels overlap. On Sao Paulo to Rio de Janeiro the seller share is 15.4%. The rule is in [methodology](METHODOLOGY.md#cause-attribution) and the outputs are `delay_causes.csv` and `handoff_lateness.csv`.
+
+`cost_sensitivity.csv` applies declared low, mid and high assumptions to the observed late counts: a mid case of R$ 33,827 across all 6,531 late orders. Every input is an illustrative assumption, not an Olist figure, and the model reports exposure only, never savings or ROI. See [limitations](LIMITATIONS.md).
+
 ### Windows acceptance checklist
 
 1. Refresh from the local CSV. Check default totals: 96,203 delivered, 6,531 late and 6.8%.
 2. In Executive Overview, choose seller **SP** and customer **RJ**: 8,111 delivered, 1,152 late, 14.2%. Add **2018-03**: 588 delivered, 248 late, 42.2%. Clear the route; March alone is 7,003 delivered, 1,328 late, 19.0%. The fixed Jan–Aug cards should not change with the date selection alone.
-3. Under March route validation, reset the filters before changing page. On Route Performance, right-click the SP → RJ data row and verify **Drill through → Order Detail**. Confirm the route context is retained and the Back button returns. On Order Detail (or via the Filters pane if adding `Delivery Status[Status]`), compare on-time and late status results as appropriate.
-4. Confirm a valid empty intersection displays zero counts and a blank late rate. With Jan 2017, seller RR and customer SP, the overlay expects no rows. Validate page layouts, the 250-order rule, period comparisons and browser-independent screenshots before presentation.
+3. On Delay Causes with no filters, check 1.5% seller-attributable late rate, 5.9% transit-attributable late rate, 5.7% handed off after the deadline and 22.3% seller share of late orders. For SP → RJ the seller share should fall to 15.4%.
+4. Under March route validation, reset the filters before changing page. On Route Performance, right-click the SP → RJ data row and verify **Drill through → Order Detail**. Confirm the route context is retained and the Back button returns. On Order Detail (or via the Filters pane if adding `Delivery Status[Status]`), compare on-time and late status results as appropriate.
+5. Confirm a valid empty intersection displays zero counts and a blank late rate. With Jan 2017, seller RR and customer SP, the overlay expects no rows. Validate page layouts, the 250-order rule, period comparisons and browser-independent screenshots before presentation.
 
-To replay the underlying counts offline, run `python -m src.powerbi_quality --fact raw/olist_powerbi_orders.csv`. It verifies all 3,847 grouped cells and 10 scenarios against the published outputs. This does not run the Power BI engine or test visual interactions.
+To replay the underlying counts offline, run `python -m src.powerbi_quality --fact raw/olist_powerbi_orders.csv`. It verifies all 3,847 grouped cells, 429 route cause cells and 13 scenarios against the published outputs. This does not run the Power BI engine or test visual interactions.
 
 ## What's in the report
 

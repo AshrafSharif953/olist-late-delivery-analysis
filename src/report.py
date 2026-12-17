@@ -29,6 +29,9 @@ def report(out, target):
     ratings=pd.read_csv(out/'ratings.csv').set_index('late')
     s=pd.read_csv(out/'sensitivity.csv').set_index('specification')
     month=pd.read_csv(out/'monthly.csv').set_index('month')
+    cause=pd.read_csv(out/'delay_causes.csv')
+    hand=pd.read_csv(out/'handoff_lateness.csv').set_index('band')
+    cost=pd.read_csv(out/'cost_sensitivity.csv')
 
     def line(text, x, top, size=10, bold=False, color=INK):
         c.setFillColor(color); c.setFont('Helvetica-Bold' if bold else 'Helvetica',size)
@@ -47,7 +50,7 @@ def report(out, target):
         hr(56)
         hr(H-42)
         line(section,M,H-32,8,False,MUTED)
-        c.setFillColor(MUTED); c.setFont('Helvetica',8); c.drawRightString(W-M,22,f'{no:02d} / 06')
+        c.setFillColor(MUTED); c.setFont('Helvetica',8); c.drawRightString(W-M,22,f'{no:02d} / 07')
 
     def heading(title, sub):
         line(title,M,76,26,True)
@@ -108,11 +111,46 @@ def report(out, target):
     yy=block('Burden vs. unusual performance',
         f'The top three rows are the ranking among routes with at least 1,000 assigned deliveries, a screening rule for this case. Within-Sao-Paulo is a volume comparator, not the fourth priority. The simple baseline arithmetic gives roughly {r.loc["SP to RJ","late_above_assigned_benchmark"]:,.0f} late orders above benchmark for the top route. It is a triage statistic, not a forecast or a count of avoidable orders.',yy+14)
     yy=block('What to check first',
-        'Start with a recent cohort on that route. Break delays into seller handling and carrier transit using handoff and scan data, and compare the estimate shown at checkout with any updates. If the current route does not stand out on both late count and rate, revise the audit queue.',yy)
+        'Start with a recent cohort on that route. The next page splits late orders by the stage that missed its deadline, using the item shipping deadline and the carrier handoff. If the current route does not stand out on both late count and rate, revise the audit queue.',yy)
     block('Denominator', f'Route metrics use {d["total_route_orders"]:,} assigned deliveries and {d["total_route_late"]:,} assigned late orders only. Product mix, seller mix and distance may differ across routes; the aggregate benchmark does not control for them.',yy)
     c.showPage()
 
-    start('Customer feedback',4)
+
+    start('Why orders arrived late',4)
+    heading('Which stage missed its deadline?', 'Late orders split by the seller handoff to the carrier and the transit that remained. The rule is stated below; it is not a causal finding.')
+    for i,(value,label) in enumerate([(f'{d["seller_share_of_late"]:.1%}','of late orders involve a late handoff'),
+                                      (f'{d["transit_share_of_late"]:.1%}','involve transit beyond the window'),
+                                      (f'{d["handoff_late_share_of_delivered"]:.1%}','of deliveries were handed off late')]):
+        x=M+i*BODY/3
+        c.setFillColor(SAND); c.roundRect(x,H-212,BODY/3-9,54,8,fill=1,stroke=0)
+        line(value,x+10,166,20,True,TEAL); line(label,x+10,193,8,False,MUTED)
+    for x,label in zip([M,M+186,M+240,M+306,M+366,M+424],['Route','Late','Transit','Seller','Both','Seller share']):
+        line(label,x,226,9,True)
+    yy=250
+    for _,row in cause.head(6).iterrows():
+        label={'SP to SP':'Sao Paulo to Sao Paulo','SP to RJ':'Sao Paulo to Rio de Janeiro','SP to MG':'Sao Paulo to Minas Gerais',
+               'SP to BA':'Sao Paulo to Bahia','SP to RS':'Sao Paulo to Rio Grande do Sul','SP to SC':'Sao Paulo to Santa Catarina'}.get(row.corridor,row.corridor)
+        values=[label,f'{int(row["late_orders"]):,}',f'{int(row["Transit only"]):,}',f'{int(row["Seller handoff only"]):,}',
+                f'{int(row["Both"]):,}',f'{row["seller_share_of_late"]:.1%}']
+        for x,val in zip([M,M+186,M+240,M+306,M+366,M+424],values):
+            line(val,x,yy,9,bold=row.corridor=='SP to RJ')
+        hr(yy+17); yy+=25
+    para('Columns after the route: late orders, transit only, seller handoff only, both stages. The two attribution shares overlap, so they do not add to 100%.',M,yy-4,width=BODY,size=8,leading=11,color=MUTED)
+    rates={band:hand.loc[band,'late_rate'] for band in hand.index}
+    yy=block('A late handoff often still arrived on time',
+        f'{d["handoff_late_orders"]:,} deliveries were handed off after the item deadline, but only {d["seller_only_late"]+d["both_late"]:,} of those orders arrived late: the estimate carried slack. Late rate by handoff timing was '
+        f'{rates["Met the deadline"]:.1%} when the deadline was met, {rates["1-2 days late"]:.1%} one to two days late, {rates["3-7 days late"]:.1%} three to seven days late and {rates["8+ days late"]:.1%} at eight days or more.',yy+24)
+    yy=block('Transit, not the handoff, dominates the late count',
+        f'On Sao Paulo to Rio de Janeiro, {d["sp_rj_transit_attributable"]:,} of {int(r.loc["SP to RJ","late_orders"]):,} late orders ({d["sp_rj_transit_share_of_late"]:.1%}) involve transit beyond the window the deadline left, versus {d["sp_rj_seller_attributable"]:,} ({d["sp_rj_seller_share_of_late"]:.1%}) that involve a missed handoff. Seller handoff weighs more inside Sao Paulo ({cause.loc[cause.corridor.eq("SP to SP"),"seller_share_of_late"].iloc[0]:.1%} of its late orders).',yy)
+    all_late=cost[cost.population.eq('All late orders')].set_index('scenario')
+    route_late=cost[cost.population.eq('Sao Paulo to Rio de Janeiro late orders')].set_index('scenario')
+    yy=block('Illustrative cost exposure, not savings',
+        f'Applying declared low, mid and high assumptions to the observed late counts gives a mid case of R$ {all_late.loc["mid","illustrative_total_cost"]:,.0f} across all {d["total_late"]:,} late orders and '
+        f'R$ {route_late.loc["mid","illustrative_total_cost"]:,.0f} on the priority route, about R$ {all_late.loc["low","cost_per_late_order"]:,.2f} to '
+        f'R$ {all_late.loc["high","cost_per_late_order"]:,.2f} per late order. Contact, make-good and churn inputs are assumptions, not Olist figures. The model estimates exposure, never ROI.',yy)
+    para('Rule: a late order is "seller handoff only" when the handoff missed the earliest item shipping deadline and the recorded transit still fit the window that deadline left; "both" when transit also exceeded it; "transit only" when the handoff met the deadline. The carrier date is one order-level timestamp; the shipping deadline is per item.',M,yy-4,size=8,leading=11,color=MUTED)
+    c.showPage()
+    start('Customer feedback',5)
     heading('When did customers answer?', 'A low rating is 1 or 2 stars. Lateness is receipt after the estimated calendar date.')
     y=image('03_rating_by_speed',154)
     para(f'Before adjustment, <b>{ratings.loc[True,"rate"]:.1%}</b> of late rated orders had low ratings versus <b>{ratings.loc[False,"rate"]:.1%}</b> of on-time rated orders. Delivery took a median of {int(d["median_transit_late"])} calendar days for late orders versus {int(d["median_transit_on_time"])} for on-time orders, among all eligible delivered orders.',M+4,y+4,width=BODY-8,size=10,leading=14)
@@ -122,7 +160,7 @@ def report(out, target):
     para(f'<b>Fixed mix, {int(fixed.cells)} cells:</b> All timings: {fixed.late_rate:.1%} late vs {fixed.on_time_rate:.1%} on time (n={int(fixed.retained):,}). At or after delivery: {post.late_rate:.1%} vs {post.on_time_rate:.1%} (n={int(post.retained):,}). These are standardized low-rating rates.',M+4,y+58,width=BODY-8,size=10,leading=14)
     c.showPage()
 
-    start('Methods, limits and source',5)
+    start('Methods, limits and source',6)
     heading('How the numbers were built', 'One order is one observation. Five source tables; no raw review text used.')
     yy=159
     line('Cohort flow',M,yy,12,True); yy+=24
@@ -141,7 +179,7 @@ def report(out, target):
     assert yy<H-48, yy
     c.showPage()
 
-    start('Diagnostic appendix',6)
+    start('Diagnostic appendix',7)
     heading('Could the due date explain the shift?', 'Follow-up check: split answers before recorded delivery by whether the estimated calendar date had ended.')
     rows=pd.read_csv(out/'review_timing.csv')
     yy=block('Most pre-delivery late-order answers came after the due date',

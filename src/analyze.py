@@ -26,9 +26,10 @@ def read_tables(data):
         # Deliberately exclude free-text reviews and personal identifiers not needed here.
         usecols = {
             'orders': ['order_id', 'customer_id', 'order_status', 'order_purchase_timestamp',
-                       'order_delivered_customer_date', 'order_estimated_delivery_date'],
+                       'order_delivered_carrier_date', 'order_delivered_customer_date',
+                       'order_estimated_delivery_date'],
             'customers': ['customer_id', 'customer_state'],
-            'order_items': ['order_id', 'order_item_id', 'seller_id'],
+            'order_items': ['order_id', 'order_item_id', 'seller_id', 'shipping_limit_date'],
             'sellers': ['seller_id', 'seller_state'],
             'order_reviews': ['review_id', 'order_id', 'review_score',
                               'review_creation_date', 'review_answer_timestamp'],
@@ -61,8 +62,10 @@ def make_cohort(tables):
     for df,col in ((customers,'customer_state'),(sellers,'seller_state')):
         require(df[col].isin(states).all(), f'Unknown state: {col}')
     orders = orders.merge(customers, on='customer_id', validate='many_to_one')
-    parse(orders, 'order_purchase_timestamp', 'order_delivered_customer_date', 'order_estimated_delivery_date')
-    cols = {'order_purchase_timestamp':'purchase', 'order_delivered_customer_date':'delivered',
+    parse(orders, 'order_purchase_timestamp', 'order_delivered_carrier_date',
+          'order_delivered_customer_date', 'order_estimated_delivery_date')
+    cols = {'order_purchase_timestamp':'purchase', 'order_delivered_carrier_date':'carrier',
+            'order_delivered_customer_date':'delivered',
             'order_estimated_delivery_date':'estimate'}
     orders = orders.rename(columns=cols)
     audit = [{'stage':'Source order rows','kept':len(orders),'removed':0}]
@@ -75,11 +78,34 @@ def make_cohort(tables):
         keep = orders.loc[mask.reindex(orders.index)]
         audit.append({'stage':name,'kept':len(keep),'removed':len(orders)-len(keep)})
         orders = keep
+    # One shipping deadline per order: the earliest item limit (strictest reading). The
+    # alternative (latest item limit) is reported as a sensitivity check in the outputs.
+    parse(items, 'shipping_limit_date')
+    limits = items.groupby('order_id').shipping_limit_date.agg(['min','max','nunique'])
+    orders = orders.merge(limits, on='order_id', how='left', validate='one_to_one')
+    orders = orders.rename(columns={'min':'handoff_limit','max':'handoff_limit_max','nunique':'item_limit_variants'})
     orders = orders.assign(
         month=orders.purchase.dt.to_period('M').astype(str),
         quarter=orders.purchase.dt.to_period('Q').astype(str),
         transit_days=(orders.delivered.dt.normalize()-orders.purchase.dt.normalize()).dt.days,
         delay_days=(orders.delivered.dt.normalize()-orders.estimate.dt.normalize()).dt.days,
+        handoff_days=(orders.carrier.dt.normalize()-orders.handoff_limit.dt.normalize()).dt.days,
+        available_days=(orders.estimate.dt.normalize()-orders.handoff_limit.dt.normalize()).dt.days,
+        transit_from_carrier=(orders.delivered.dt.normalize()-orders.carrier.dt.normalize()).dt.days,
+    )
+    # Cause attribution uses a stated counterfactual, not a causal claim: a late order is
+    # "Seller handoff only" when the handoff missed the item deadline but the recorded
+    # transit still fit the window the deadline left; "Both" when transit also exceeded it;
+    # "Transit only" when the handoff met the deadline and the arrival was still late.
+    late = orders.delay_days.gt(0)
+    handoff_late = orders.handoff_days.gt(0).fillna(False)
+    transit_excess = orders.transit_from_carrier.gt(orders.available_days).fillna(False)
+    orders = orders.assign(
+        delay_cause=np.select(
+            [orders.carrier.isna(), ~late, ~handoff_late, transit_excess],
+            ['Unknown','On time','Transit only','Both'], default='Seller handoff only'),
+        handoff_late=handoff_late, transit_excess=transit_excess,
+        limit_after_estimate=orders.available_days.lt(0),
     )
     # Group items first: different sellers in the same state still yield one state corridor.
     origins = items.merge(sellers, on='seller_id', validate='many_to_one').groupby('order_id').seller_state.agg(['nunique','first'])
@@ -105,6 +131,12 @@ def make_cohort(tables):
                  chosen_review_dropped_rows=int(len(reviews)-len(recent)),
                  order_without_item=int(orders.origin_states.isna().sum()),
                  order_with_multiple_origin_states=int(orders.origin_states.gt(1).sum()),
+                 order_without_carrier_date=int(orders.carrier.isna().sum()),
+                 order_with_varying_item_shipping_limits=int(orders.item_limit_variants.gt(1).sum()),
+                 order_with_shipping_limit_after_estimate=int(orders.limit_after_estimate.sum()),
+                 order_with_carrier_before_purchase=int(orders.carrier.lt(orders.purchase).sum()),
+                 order_with_delivery_before_carrier=int(orders.delivered.lt(orders.carrier).sum()),
+                 delay_cause_counts=orders.delay_cause.value_counts().to_dict(),
                  same_estimated_day=int(orders.delay_days.eq(0).sum()),
                  same_estimated_day_delivered_after_midnight=int((orders.delay_days.eq(0)&orders.delivered.ne(orders.delivered.dt.normalize())).sum()))
     return orders, pd.DataFrame(audit), other
@@ -124,8 +156,63 @@ def standardize(df, keys, min_arm=10):
                 on_time_rate=no, late_rate=yes,gap_pp=100*(yes-no))
 
 
+# Illustrative cost inputs. None of these are Olist figures; they exist so a reader can
+# substitute their own operating numbers. The model reports a cost exposure under stated
+# assumptions, never savings, avoided cost or return on investment.
+COST_ASSUMPTIONS = {
+    'Proactive contact cost per late order (BRL)': {
+        'low':'0.75','mid':'1.50','high':'3.00',
+        'basis':'Illustrative assumption: one email or SMS per contacted late order.'},
+    'Share of late orders contacted (share)': {
+        'low':'0.50','mid':'0.75','high':'1.00',
+        'basis':'Illustrative assumption: how many late customers get a proactive message.'},
+    'Share of late orders needing a resend or partial refund (share)': {
+        'low':'0.01','mid':'0.03','high':'0.06',
+        'basis':'Illustrative assumption: share of late orders that need a make-good.'},
+    'Resend or make-good cost per case (BRL)': {
+        'low':'25','mid':'35','high':'45',
+        'basis':'Illustrative assumption: replacement freight, refund or voucher.'},
+    'Incremental churn among late customers (share)': {
+        'low':'0.02','mid':'0.05','high':'0.09',
+        'basis':'Illustrative assumption: extra customers lost that would have returned.'},
+    'Lost contribution per churned customer (BRL)': {
+        'low':'40','mid':'60','high':'80',
+        'basis':'Illustrative assumption: future margin lost per churned customer.'},
+}
+
+
+def cost_scenarios(orders, causes):
+    """Cost exposure for four populations under low, mid and high assumptions."""
+    late = orders.late
+    populations = {'All late orders': late}
+    populations['Seller-attributable late orders'] = orders.late_cause.isin(['Seller handoff only','Both'])
+    populations['Transit-attributable late orders'] = orders.late_cause.isin(['Transit only','Both'])
+    if 'SP to RJ' in set(causes.corridor):
+        populations['Sao Paulo to Rio de Janeiro late orders'] = (
+            late & orders.seller_state.eq('SP') & orders.customer_state.eq('RJ'))
+    rows = []
+    for label, mask in populations.items():
+        n = int(mask.sum())
+        for scenario in ('low','mid','high'):
+            contact = float(COST_ASSUMPTIONS['Proactive contact cost per late order (BRL)'][scenario])
+            share = float(COST_ASSUMPTIONS['Share of late orders contacted (share)'][scenario])
+            resend_share = float(COST_ASSUMPTIONS['Share of late orders needing a resend or partial refund (share)'][scenario])
+            resend_cost = float(COST_ASSUMPTIONS['Resend or make-good cost per case (BRL)'][scenario])
+            churn_share = float(COST_ASSUMPTIONS['Incremental churn among late customers (share)'][scenario])
+            margin = float(COST_ASSUMPTIONS['Lost contribution per churned customer (BRL)'][scenario])
+            contacted = round(n*share); resends = round(n*resend_share); churned = round(n*churn_share)
+            total = contacted*contact + resends*resend_cost + churned*margin
+            rows.append(dict(population=label,scenario=scenario,late_orders=n,contacted=contacted,
+                             contact_cost=round(contacted*contact,2),resends=resends,
+                             resend_cost=round(resends*resend_cost,2),churned=churned,
+                             churn_cost=round(churned*margin,2),illustrative_total_cost=round(total,2),
+                             cost_per_late_order=round(total/n,2) if n else 0.0))
+    return pd.DataFrame(rows)
+
+
 def analyze(orders, audit, extra, out):
-    orders = orders.assign(late=orders.delay_days.gt(0), reviewed=orders.review_score.notna())
+    orders = orders.assign(late=orders.delay_days.gt(0), reviewed=orders.review_score.notna(),
+                           late_cause=orders.delay_cause.where(orders.delay_days.gt(0),'On time'))
     routes = orders[orders.geo.ne('Ambiguous')].groupby(['seller_state','customer_state']).late.agg(orders='size',late_orders='sum').reset_index()
     routes['late_rate'] = routes.late_orders/routes.orders
     # Historical triage benchmark only; routes have different mix and this is not a forecast.
@@ -185,6 +272,58 @@ def analyze(orders, audit, extra, out):
     center=(prop+z*z/(2*n))/(1+z*z/n)
     half=z*np.sqrt(prop*(1-prop)/n+z*z/(4*n*n))/(1+z*z/n)
     months['wilson_low'],months['wilson_high']=center-half,center+half
+
+    # Cause decomposition. "Seller" means the carrier handoff missed the item shipping
+    # deadline; "transit" means the recorded arrival exceeded the window that remained after
+    # a compliant handoff. An order can carry both labels, so the two shares overlap.
+    cause_cols = ['On time','Transit only','Seller handoff only','Both','Unknown']
+    origin = orders.assign(origin=orders.seller_state.fillna('Unassigned'))
+    grouped = origin.groupby(['origin','customer_state'], observed=True)
+    causes = (grouped.delay_cause.value_counts().unstack(fill_value=0)
+              .reindex(columns=cause_cols, fill_value=0))
+    causes['orders'] = grouped.size()
+    causes['late_orders'] = grouped.late.sum().astype(int)
+    causes['late_rate'] = causes.late_orders/causes.orders
+    causes['seller_attributable'] = causes['Seller handoff only']+causes['Both']
+    causes['transit_attributable'] = causes['Transit only']+causes['Both']
+    causes['seller_late_rate'] = causes.seller_attributable/causes.orders
+    causes['transit_late_rate'] = causes.transit_attributable/causes.orders
+    causes['seller_share_of_late'] = (causes.seller_attributable/causes.late_orders).where(causes.late_orders.gt(0))
+    causes['transit_share_of_late'] = (causes.transit_attributable/causes.late_orders).where(causes.late_orders.gt(0))
+    causes['handoff_late_share'] = causes['Seller handoff only'].add(causes['Both']).div(causes.orders)
+    causes = causes.rename_axis(['seller_state','customer_state']).reset_index()
+    causes['corridor'] = causes.seller_state+' to '+causes.customer_state
+    causes = causes.sort_values(['late_orders','orders','corridor'],ascending=[False,False,True]).reset_index(drop=True)
+    handoff = (orders.assign(band=pd.cut(orders.handoff_days,[-np.inf,0,2,7,np.inf],
+                labels=['Met the deadline','1-2 days late','3-7 days late','8+ days late']))
+              .groupby('band',observed=True).agg(orders=('late','size'),late_orders=('late','sum')))
+    handoff['late_rate'] = handoff.late_orders/handoff.orders
+    handoff = handoff.reset_index()
+    costs = cost_scenarios(orders, causes)
+    late_known = orders.late & orders.carrier.notna()
+    seller_late = int(orders.late_cause.isin(['Seller handoff only','Both']).sum())
+    transit_late = int(orders.late_cause.isin(['Transit only','Both']).sum())
+    alt_handoff = (orders.carrier.dt.normalize()-orders.handoff_limit_max.dt.normalize()).dt.days.gt(0).fillna(False)
+    priority = causes.set_index('corridor').loc['SP to RJ'] if 'SP to RJ' in set(causes.corridor) else None
+    extra = {**extra,
+             'late_orders_with_known_handoff': int(late_known.sum()),
+             'seller_only_late': int(orders.late_cause.eq('Seller handoff only').sum()),
+             'transit_only_late': int(orders.late_cause.eq('Transit only').sum()),
+             'both_late': int(orders.late_cause.eq('Both').sum()),
+             'seller_attributable_late': seller_late,
+             'transit_attributable_late': transit_late,
+             'seller_share_of_late': seller_late/int(orders.late.sum()),
+             'transit_share_of_late': transit_late/int(orders.late.sum()),
+             'handoff_late_orders': int(orders.handoff_days.gt(0).fillna(False).sum()),
+             'handoff_late_share_of_delivered': float(orders.handoff_days.gt(0).fillna(False).mean()),
+             'median_handoff_delay_days': float(orders.loc[orders.handoff_days.gt(0),'handoff_days'].median()),
+             'p90_handoff_delay_days': float(orders.loc[orders.handoff_days.gt(0),'handoff_days'].quantile(.9)),
+             'median_transit_excess_days_late': float((orders.loc[orders.late,'transit_from_carrier']-orders.loc[orders.late,'available_days']).median()),
+             'seller_late_orders_using_latest_item_limit': int((orders.late & alt_handoff).sum()),
+             'sp_rj_seller_attributable': int(priority.seller_attributable) if priority is not None else 0,
+             'sp_rj_transit_attributable': int(priority.transit_attributable) if priority is not None else 0,
+             'sp_rj_seller_share_of_late': float(priority.seller_share_of_late) if priority is not None else 0.0,
+             'sp_rj_transit_share_of_late': float(priority.transit_share_of_late) if priority is not None else 0.0}
     meta = {**extra,'total_delivered':len(orders),'total_late':int(orders.late.sum()),
             'total_route_orders':int(routes.orders.sum()),'total_route_late':int(routes.late_orders.sum()),
             'reviews_before_delivery':int(before.sum()),'reviews_before_delivery_on_time':int((before&~ratings.late).sum()),
@@ -207,7 +346,10 @@ def analyze(orders, audit, extra, out):
                     meta['total_route_late'], len(ratings), int(ratings.bad.sum()))
         require(sql_kpis == expected, f'SQL reconciliation failed: {sql_kpis} != {expected}')
     out.mkdir(parents=True,exist_ok=True)
-    for key, table in dict(audit=audit,routes=routes,monthly=months,rating_bands=bands,ratings=ratings_table,sensitivity=sensitivity,review_timing=timing).items():
+    for key, table in dict(audit=audit,routes=routes,monthly=months,rating_bands=bands,ratings=ratings_table,
+                           sensitivity=sensitivity,review_timing=timing,delay_causes=causes,
+                           handoff_lateness=handoff,cost_sensitivity=costs,
+                           cost_assumptions=pd.DataFrame(COST_ASSUMPTIONS).T.reset_index().rename(columns={'index':'parameter'})).items():
         table.to_csv(out/f'{key}.csv',index=False)
     (out/'summary.json').write_text(json.dumps(meta,indent=2)+'\n')
 

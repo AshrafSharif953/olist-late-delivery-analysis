@@ -164,6 +164,86 @@ Monthly Change (pp) = VAR Prior = [Previous Month Late Rate] RETURN IF(NOT ISBLA
 
 Format: `0.0 "pp"`.
 
+### Handoff Late Orders
+
+Delivered orders whose carrier handoff missed the item shipping deadline.
+
+```dax
+Handoff Late Orders = CALCULATE([Delivered Orders], KEEPFILTERS('Fact Orders'[Handoff Delay Days] > 0))
+```
+
+Format: `#,0`.
+
+### Handoff Late Share
+
+Share of delivered orders handed to the carrier after the item shipping deadline.
+
+```dax
+Handoff Late Share = DIVIDE([Handoff Late Orders], [Delivered Orders])
+```
+
+Format: `0.0%`.
+
+### Seller-Attributable Late Orders
+
+Late orders whose lateness is consistent with the seller handoff alone or with both stages.
+
+```dax
+Seller-Attributable Late Orders = CALCULATE([Late Orders], KEEPFILTERS('Fact Orders'[Delay Cause] IN {"Seller handoff only", "Both"}))
+```
+
+Format: `#,0`.
+
+### Transit-Attributable Late Orders
+
+Late orders where recorded transit also exceeded the window left by an on-time handoff.
+
+```dax
+Transit-Attributable Late Orders = CALCULATE([Late Orders], KEEPFILTERS('Fact Orders'[Delay Cause] IN {"Transit only", "Both"}))
+```
+
+Format: `#,0`.
+
+### Seller-Attributable Late Rate
+
+Seller-attributable late orders divided by delivered orders in context.
+
+```dax
+Seller-Attributable Late Rate = DIVIDE([Seller-Attributable Late Orders], [Delivered Orders])
+```
+
+Format: `0.0%`.
+
+### Transit-Attributable Late Rate
+
+Transit-attributable late orders divided by delivered orders in context.
+
+```dax
+Transit-Attributable Late Rate = DIVIDE([Transit-Attributable Late Orders], [Delivered Orders])
+```
+
+Format: `0.0%`.
+
+### Seller Share of Late
+
+Share of late orders in context that involve a missed seller handoff deadline.
+
+```dax
+Seller Share of Late = DIVIDE([Seller-Attributable Late Orders], [Late Orders])
+```
+
+Format: `0.0%`.
+
+### Transit Share of Late
+
+Share of late orders in context where transit also exceeded the remaining window.
+
+```dax
+Transit Share of Late = DIVIDE([Transit-Attributable Late Orders], [Late Orders])
+```
+
+Format: `0.0%`.
+
 ## Review Sensitivity
 
 ### Fixed-mix Gap (pp)

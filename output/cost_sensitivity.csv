@@ -1,0 +1,13 @@
+population,scenario,late_orders,contacted,contact_cost,resends,resend_cost,churned,churn_cost,illustrative_total_cost,cost_per_late_order
+All late orders,low,6531,3266,2449.5,65,1625.0,131,5240.0,9314.5,1.43
+All late orders,mid,6531,4898,7347.0,196,6860.0,327,19620.0,33827.0,5.18
+All late orders,high,6531,6531,19593.0,392,17640.0,588,47040.0,84273.0,12.9
+Seller-attributable late orders,low,1457,728,546.0,15,375.0,29,1160.0,2081.0,1.43
+Seller-attributable late orders,mid,1457,1093,1639.5,44,1540.0,73,4380.0,7559.5,5.19
+Seller-attributable late orders,high,1457,1457,4371.0,87,3915.0,131,10480.0,18766.0,12.88
+Transit-attributable late orders,low,5708,2854,2140.5,57,1425.0,114,4560.0,8125.5,1.42
+Transit-attributable late orders,mid,5708,4281,6421.5,171,5985.0,285,17100.0,29506.5,5.17
+Transit-attributable late orders,high,5708,5708,17124.0,342,15390.0,514,41120.0,73634.0,12.9
+Sao Paulo to Rio de Janeiro late orders,low,1152,576,432.0,12,300.0,23,920.0,1652.0,1.43
+Sao Paulo to Rio de Janeiro late orders,mid,1152,864,1296.0,35,1225.0,58,3480.0,6001.0,5.21
+Sao Paulo to Rio de Janeiro late orders,high,1152,1152,3456.0,69,3105.0,104,8320.0,14881.0,12.92
