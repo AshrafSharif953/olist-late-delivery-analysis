@@ -1,23 +1,35 @@
-# Olist delivery reliability | Demo transcript
+# Demo transcript (3:03)
 
-English AI-generated narration. It is not Ashraf Sherif's voice.
+Narration is synthetic (AI generated), not the author's voice. Captions: `demo.vtt`.
 
-## The question
+## 0:00 - Opening
 
-What happens when you ask a customer to rate a delivery before it arrives? This independent portfolio project starts with that question. It uses real, anonymized orders from Olist, a Brazilian e-commerce marketplace. We look at purchases from January twenty seventeen through August twenty eighteen. The goal is twofold: find the delivery routes worth investigating, and check whether review timing changes the story about late orders.
+Ninety-six thousand delivered orders from a Brazilian marketplace, January 2017 to August 2018. The question is simple: where does lateness come from, and is the promise wrong, or is the delivery slow?
 
-## The data
+## 0:14 - The explorer
 
-Five source files came into Python: orders, customers, items, sellers, and reviews. The pipeline checks keys and joins before producing one row per order, then reconciles the headline counts in SQLite. The final delivered cohort contains ninety-six thousand, two hundred and three orders. Six point eight percent arrived after the estimated calendar date. An order that arrived on its estimated day still counts as on time.
+Six point eight percent of these orders arrived after the estimated date. But the average hides everything. March 2018 peaked at nineteen percent. June was one point two. The filters work on purchase month, seller state and customer state, and every table below recalculates as you narrow the cohort.
 
-## Filter the dashboard
+## 0:32 - Routes
 
-To use the dashboard, choose a purchase period and use the origin and destination selectors to narrow the route. The headline numbers and monthly chart update together. The route table shows both count and rate, because the biggest route isn't always the biggest problem. São Paulo to Rio de Janeiro carried eight point five percent of assigned orders, but seventeen point six percent of their late deliveries. That's the first route I'd examine, using recent handoff and carrier data.
+Ranked by late orders, Sao Paulo to Rio de Janeiro stands out: one thousand one hundred fifty-two late orders at fourteen point two percent, and seventeen point six percent of all assigned late deliveries. Inside Sao Paulo has more late orders, but at four point seven percent. Volume and risk are different questions.
 
-## Review timing
+## 0:51 - Who missed the deadline
 
-The review comparison uses the same mix of delivery speeds and purchase quarters. With all answer timings included, the low-rating gap was twenty-two point nine percentage points. Restricting to answers at or after recorded delivery, it was two point eight. That doesn't mean late delivery has little effect. The group of customers answering changes. Keep pre-delivery feedback separate from post-delivery ratings when comparing service quality.
+Each late order is split by the stage that missed its own deadline. Twenty-two percent involve a seller handoff after the item shipping deadline. Eighty-seven percent involve transit beyond the window that deadline left. Five thousand four hundred deliveries were handed off late, but only fourteen hundred of them actually arrived late: the estimate carried slack. When the handoff slipped eight days or more, two thirds of those orders were late.
 
-## Reproduce the project
+## 1:15 - Promise or transit
 
-Start with the executive summary, then open the dashboard to explore. The repository has the charts, report, SQL notes, and instructions to rebuild the results from the original public files. It also has a Power B I Desktop guide if you want to make a Windows version yourself. This is a historical case study, not a claim about Olist today. The important lesson is simple: look at when the feedback was collected before you decide what a rating means.
+This is the question that matters. The median order is promised twenty-four days and arrives in ten. The promise is generous, and it stretches with distance, from fifteen days nearby to thirty-three far away. Only eight tenths of one percent of late orders had a promise shorter than the typical delivery for their distance. The other side is ugly: the median late order arrives seven days past the promise, and one in ten arrives twenty-two days past it. During Black Friday week the late rate triples while the promise barely moves. That is a capacity shock, not a bad estimate.
+
+## 1:50 - What drives the tail
+
+Distance matters: four and a half percent late under a hundred kilometres, eleven point eight percent beyond fifteen hundred. Weight matters a little: six point six percent for parcels under half a kilo, nine point two above ten kilos. Seller size does not matter at all, and that is useful: the problem is in the network, not in a handful of small sellers.
+
+## 2:12 - Cost scenarios
+
+Cost scenarios are illustrative and clearly labelled. Six declared assumptions, low, mid and high. Across all late orders the exposure runs from nine thousand to eighty-four thousand reais, about one-forty to twelve-ninety per late order. These are assumptions, not company figures, and this is exposure, never savings or return on investment.
+
+## 2:32 - Findings and limits
+
+One more check, on reviews: the gap between late and on-time low ratings is twenty-three points with all answers, and under three when only post-delivery answers count. The recommendation is narrow: audit the transit leg on Sao Paulo to Rio de Janeiro, track promise against actual delivery on every route, and keep service recovery separate from customer experience. The Power BI project is in the repository and still needs a Windows Desktop run.

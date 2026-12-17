@@ -1,138 +1,76 @@
 WEBVTT
 
-00:00:00.080 --> 00:00:02.876
-What happens when you ask a customer
+00:00:00.000 --> 00:00:05.688
+Ninety-six thousand delivered orders from a Brazilian marketplace, January 2017 to August 2018.
 
-00:00:02.876 --> 00:00:05.672
-to rate a delivery before it arrives?
+00:00:05.688 --> 00:00:14.000
+The question is simple: where does lateness come from, and is the promise wrong, or is the delivery slow?
 
-00:00:05.672 --> 00:00:08.867
-This independent portfolio project starts with that
-question.
+00:00:14.000 --> 00:00:18.555
+Six point eight percent of these orders arrived after the estimated date.
 
-00:00:08.867 --> 00:00:13.260
-It uses real, anonymized orders from Olist, a Brazilian
-e-commerce marketplace.
+00:00:18.555 --> 00:00:24.629
+But the average hides everything. March 2018 peaked at nineteen percent. June was one point two.
 
-00:00:13.260 --> 00:00:18.053
-We look at purchases from January twenty seventeen through
-August twenty eighteen.
+00:00:24.629 --> 00:00:32.600
+The filters work on purchase month, seller state and customer state, and every table below recalculates as you narrow the cohort.
 
-00:00:18.053 --> 00:00:22.047
-The goal is twofold: find the delivery routes worth
-investigating,
+00:00:32.600 --> 00:00:44.789
+Ranked by late orders, Sao Paulo to Rio de Janeiro stands out: one thousand one hundred fifty-two late orders at fourteen point two percent, and seventeen point six percent of all assigned late deliveries.
 
-00:00:22.047 --> 00:00:26.440
-and check whether review timing changes the story about
-late orders.
+00:00:44.789 --> 00:00:51.600
+Inside Sao Paulo has more late orders, but at four point seven percent. Volume and risk are different questions.
 
-00:00:27.330 --> 00:00:32.203
-Five source files came into Python: orders, customers,
-items, sellers, and reviews.
+00:00:51.600 --> 00:00:56.038
+Each late order is split by the stage that missed its own deadline.
 
-00:00:32.203 --> 00:00:35.857
-The pipeline checks keys and joins before producing one
+00:00:56.038 --> 00:01:03.208
+Twenty-two percent involve a seller handoff after the item shipping deadline. Eighty-seven percent involve transit beyond the window that deadline left.
 
-00:00:35.857 --> 00:00:39.918
-row per order, then reconciles the headline counts in
-SQLite.
+00:01:03.208 --> 00:01:10.719
+Five thousand four hundred deliveries were handed off late, but only fourteen hundred of them actually arrived late: the estimate carried slack.
 
-00:00:39.918 --> 00:00:44.791
-The final delivered cohort contains ninety-six thousand,
-two hundred and three orders.
+00:01:10.719 --> 00:01:15.840
+When the handoff slipped eight days or more, two thirds of those orders were late.
 
-00:00:44.791 --> 00:00:48.851
-Six point eight percent arrived after the estimated
-calendar date.
+00:01:15.840 --> 00:01:17.909
+This is the question that matters.
 
-00:00:48.851 --> 00:00:51.288
-An order that arrived on its
+00:01:17.909 --> 00:01:27.563
+The median order is promised twenty-four days and arrives in ten. The promise is generous, and it stretches with distance, from fifteen days nearby to thirty-three far away.
 
-00:00:51.288 --> 00:00:54.130
-estimated day still counts as on time.
+00:01:27.563 --> 00:01:34.459
+Only eight tenths of one percent of late orders had a promise shorter than the typical delivery for their distance.
 
-00:00:54.997 --> 00:00:57.804
-To use the dashboard, choose a purchase period and
+00:01:34.459 --> 00:01:42.734
+The other side is ugly: the median late order arrives seven days past the promise, and one in ten arrives twenty-two days past it.
 
-00:00:57.804 --> 00:01:00.923
-use the origin and destination selectors to narrow the
-route.
+00:01:42.734 --> 00:01:50.320
+During Black Friday week the late rate triples while the promise barely moves. That is a capacity shock, not a bad estimate.
 
-00:01:00.923 --> 00:01:03.418
-The headline numbers and monthly chart update together.
+00:01:50.320 --> 00:01:56.883
+Distance matters: four and a half percent late under a hundred kilometres, eleven point eight percent beyond fifteen hundred.
 
-00:01:03.418 --> 00:01:05.913
-The route table shows both count and rate,
+00:01:56.883 --> 00:02:03.790
+Weight matters a little: six point six percent for parcels under half a kilo, nine point two above ten kilos.
 
-00:01:05.913 --> 00:01:08.720
-because the biggest route isn't always the biggest
-problem.
+00:02:03.790 --> 00:02:12.080
+Seller size does not matter at all, and that is useful: the problem is in the network, not in a handful of small sellers.
 
-00:01:08.720 --> 00:01:12.151
-São Paulo to Rio de Janeiro carried eight point five
-percent
+00:02:12.080 --> 00:02:17.779
+Cost scenarios are illustrative and clearly labelled. Six declared assumptions, low, mid and high.
 
-00:01:12.151 --> 00:01:15.894
-of assigned orders, but seventeen point six percent of
-their late deliveries.
+00:02:17.779 --> 00:02:26.327
+Across all late orders the exposure runs from nine thousand to eighty-four thousand reais, about one-forty to twelve-ninety per late order.
 
-00:01:15.894 --> 00:01:19.637
-That's the first route I'd examine, using recent handoff
-and carrier data.
+00:02:26.327 --> 00:02:32.840
+These are assumptions, not company figures, and this is exposure, never savings or return on investment.
 
-00:01:20.497 --> 00:01:22.849
-The review comparison uses the same
+00:02:32.840 --> 00:02:43.374
+One more check, on reviews: the gap between late and on-time low ratings is twenty-three points with all answers, and under three when only post-delivery answers count.
 
-00:01:22.849 --> 00:01:25.593
-mix of delivery speeds and purchase quarters.
+00:02:43.374 --> 00:02:55.468
+The recommendation is narrow: audit the transit leg on Sao Paulo to Rio de Janeiro, track promise against actual delivery on every route, and keep service recovery separate from customer experience.
 
-00:01:25.593 --> 00:01:28.337
-With all answer timings included, the low-rating
-
-00:01:28.337 --> 00:01:31.081
-gap was twenty-two point nine percentage points.
-
-00:01:31.081 --> 00:01:33.433
-Restricting to answers at or after
-
-00:01:33.433 --> 00:01:36.177
-recorded delivery, it was two point eight.
-
-00:01:36.177 --> 00:01:39.313
-That doesn't mean late delivery has little effect.
-
-00:01:39.313 --> 00:01:41.665
-The group of customers answering changes.
-
-00:01:41.665 --> 00:01:45.977
-Keep pre-delivery feedback separate from post-delivery
-ratings when comparing service quality.
-
-00:01:46.830 --> 00:01:50.395
-Start with the executive summary, then open the dashboard
-to explore.
-
-00:01:50.395 --> 00:01:53.311
-The repository has the charts, report, SQL notes, and
-
-00:01:53.311 --> 00:01:56.552
-instructions to rebuild the results from the original
-public files.
-
-00:01:56.552 --> 00:01:59.468
-It also has a Power B I Desktop guide
-
-00:01:59.468 --> 00:02:02.384
-if you want to make a Windows version yourself.
-
-00:02:02.384 --> 00:02:06.273
-This is a historical case study, not a claim about Olist
-today.
-
-00:02:06.273 --> 00:02:09.189
-The important lesson is simple: look at when the
-
-00:02:09.189 --> 00:02:12.430
-feedback was collected before you decide what a rating
-means.
-
+00:02:55.468 --> 00:03:01.320
+The Power BI project is in the repository and still needs a Windows Desktop run.
