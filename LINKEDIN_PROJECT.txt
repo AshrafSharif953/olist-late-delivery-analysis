@@ -2,7 +2,7 @@ Title
 Late Deliveries, Before and After Arrival | Olist Data Analysis
 
 Description
-An independent portfolio case study of 96,203 delivered orders from Olist's public e-commerce data. I compared route-level late delivery rates and checked whether the low-rating gap still held when customers answered after delivery. On the same delivery-speed and purchase-quarter mix, the gap went from 22.9 to 2.8 percentage points. That change describes the selected reviews, not the effect of being late.
+An independent analysis of 96,203 delivered Olist orders. I cleaned and joined five source files in Python, checked the totals in SQL, and identified a route with 8.5% of assigned orders but 17.6% of assigned late deliveries. The low-rating gap was 22.9 points with all review timings versus 2.8 after recorded delivery on the same delivery-speed and purchase-quarter mix. This is a descriptive result, not a causal estimate.
 
 Skills
 Data Analysis · Python · SQL · Data Visualization · Data Cleaning

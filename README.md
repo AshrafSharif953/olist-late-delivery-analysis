@@ -2,11 +2,13 @@
 
 An independent data analysis case study using Olist's anonymized Brazilian e-commerce data. It is not commissioned by or affiliated with Olist. The analysis covers orders purchased January 2017 through August 2018; it does not describe Olist today.
 
-[Read the five-page report](Olist_Case_Study.pdf) · [Original Olist data on Kaggle](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce)
+[Read the six-page report](Olist_Case_Study.pdf) · [Original Olist data on Kaggle](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce)
 
 **Business question:** Where should a marketplace operations team start auditing late deliveries, and how sensitive is the relationship between late arrival and low reviews to when customers answered?
 
 ![Late minus on-time low-rating rates. The gap on a fixed mix of timing cells is 22.9 percentage points with all answers and 2.8 using only answers at or after recorded delivery. The wider comparisons are 28.1 holding exact delivery days and quarter comparable and 53.2 unadjusted.](output/04_review_timing_sensitivity.png)
+
+**Workflow:** Five fingerprinted source CSVs → validated keys, dates and joins → one-order Python cohort → SQLite KPI checks → timing and route diagnostics → operations recommendations.
 
 ## What the data says
 
@@ -58,7 +60,7 @@ python -m src.report
 ### Outputs and quality checks
 
 - `output/audit.csv`: sequential exclusions and order counts.
-- `output/routes.csv`: counts and rates for every assigned seller-state/customer-state corridor.
+- `output/routes.csv`: counts, rates, order/late shares and a descriptive baseline comparison for each assigned seller-state/customer-state corridor.
 - `output/monthly.csv`: monthly orders, late counts/rates and 95% Wilson reference intervals. The intervals assume independent Bernoulli orders; clusters or shared shocks can make them too narrow. They are not a forecast.
 - `output/ratings.csv`, `rating_bands.csv`: counts, low ratings and rates split by late/on-time status, with the second file adding speed bands.
 - `output/sensitivity.csv`: kept cells, n by arm, standardized rates and late-minus-on-time gaps. The reported n counts observations, not matched pairs.
@@ -67,10 +69,44 @@ python -m src.report
 - Four numbered charts and `Olist_Case_Study.pdf`: findings, methods, recommendations and diagnostic appendix.
 - `src/analyze.py`: validates unique keys and foreign keys, validates merge cardinality, and reconciles the order, corridor and low-review counts separately in SQLite. Tests cover midnight boundaries, multi-seller origin logic, latest-review selection, key uniqueness and weighting.
 
+## Route audit shortlist
+
+Among corridors with at least 1,000 assigned deliveries, rank by observed late orders minus those implied by the 6.82% historical rate across all assigned corridors. The screen is for starting an audit, not for diagnosing causes. The last row illustrates a high-volume comparator.
+
+| Corridor | Delivered | Late | Late rate | Share of assigned late orders | vs. 6.82% baseline |
+|---|---:|---:|---:|---:|---:|
+| São Paulo → Rio de Janeiro | 8,111 | 1,152 | 14.2% | 17.6% | +7.4 pp |
+| São Paulo → Bahia | 2,300 | 297 | 12.9% | 4.5% | +6.1 pp |
+| São Paulo → Espírito Santo | 1,457 | 180 | 12.4% | 2.8% | +5.5 pp |
+| São Paulo → São Paulo (volume comparator) | 30,586 | 1,427 | 4.7% | 21.9% | −2.2 pp |
+
+The first route held 8.5% of the 95,696 assigned deliveries and 17.6% of the 6,528 assigned late orders. At the overall assigned rate it would have had about 553 late deliveries versus 1,152 observed, a gap of about 599. This is a descriptive baseline comparison; it is not a forecast, a savings estimate or a count of preventable delays.
+
 ## How to act on this
 
 Audit São Paulo-to-Rio de Janeiro handoff and carrier scans in a recent cohort before changing operations. Track how many orders miss the estimate and the percentage separately. Give early feedback to service recovery, and use consistently timed post-delivery feedback when comparing customer experience across delivery groups. No savings or return-on-investment figures are estimated here.
 
-## Source and reuse
+## Chart gallery
+
+<details>
+<summary>Open the three supporting figures</summary>
+
+**Route burden and risk**
+
+![Late counts and rates for high-volume routes](output/01_corridor_priorities.png)
+
+**Monthly purchase cohorts**
+
+![Late rates and delivered-order volumes by purchase month](output/02_monthly_reliability.png)
+
+**Low ratings by calendar delivery duration**
+
+![Low-rating share and observations by delivery duration, split by deadline status](output/03_rating_by_speed.png)
+
+</details>
+
+## Attribution and data license
 
 Olist and collaborators, [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), via Kaggle. The source is licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). This case changes the data through filtering, timestamp normalization, joining and aggregation. It includes no copy of the original raw dataset. For the source-derived report, figures and aggregate outputs, preserve attribution and observe the same noncommercial/share-alike terms. Do not assume Kaggle publication grants permission for commercial reuse. Get appropriate permission or choose a different dataset if the intended use falls outside the license.
+
+See [LICENSE.md](LICENSE.md) for the source attribution, transformations and redistribution notes.
