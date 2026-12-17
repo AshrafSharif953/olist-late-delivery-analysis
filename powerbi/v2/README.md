@@ -2,6 +2,18 @@
 
 **Built against Microsoft's official PBIP, enhanced PBIR and TMDL schemas. It has not been opened in Power BI Desktop and needs testing on Windows.** This is native project source, not a `.pbix` or `.pbit` export. The [original aggregate edition](../README.md) is preserved separately; the browser dashboard is unchanged.
 
+**[Executive brief PDF](EXECUTIVE_BRIEF.pdf)** · **[Illustrative layout gallery](mockups/README.md)** · **[Download PBIP source ZIP](Olist_Delivery_Intelligence_v2_PBIP.zip)**
+
+| Technical documentation | What it covers |
+|---|---|
+| [Data dictionary](DATA_DICTIONARY.md) | Every fact and dimension column, its grain, type and null meaning |
+| [Methodology](METHODOLOGY.md) | Scope, calendar-day rules, denominator choices and verification |
+| [DAX reference](DAX_REFERENCE.md) | All 19 formulas, exactly as in the TMDL |
+| [Limitations](LIMITATIONS.md) | Data, comparability, deployment and license boundaries |
+| [Quality log](quality_report.json) | Missing values, outliers, invalid checks and 10 filter scenarios |
+
+![Executive Overview illustrative mockup, not a Power BI screenshot](mockups/01-executive-overview.png)
+
 ## Open it on Windows
 
 1. Download the [complete project ZIP](Olist_Delivery_Intelligence_v2_PBIP.zip). Use **Extract All**. Keep the `.pbip`, `.Report` and `.SemanticModel` siblings intact. Stay on a short local Windows path and use current [Power BI Desktop](https://learn.microsoft.com/en-us/power-bi/fundamentals/desktop-get-the-desktop), not the Report Server edition.
@@ -21,6 +33,15 @@ python -m src.build_powerbi_data --data raw --out raw/olist_powerbi_orders.csv
 ```
 
 The generator checks the manifest and order-grain totals. It emits synthetic keys and does not copy original order, customer or seller IDs, free-text reviews, names, street addresses or city-level detail. It writes local rows with dates, route, delivered status, calendar-day metrics and the selected star rating. No order rows are embedded in the public TMDL or in the public source ZIP.
+
+### Windows acceptance checklist
+
+1. Refresh from the local CSV. Check default totals: 96,203 delivered, 6,531 late and 6.8%.
+2. In Executive Overview, choose seller **SP** and customer **RJ**: 8,111 delivered, 1,152 late, 14.2%. Add **2018-03**: 588 delivered, 248 late, 42.2%. Clear the route; March alone is 7,003 delivered, 1,328 late, 19.0%. The fixed Jan–Aug cards should not change with the date selection alone.
+3. Under March route validation, reset the filters before changing page. On Route Performance, right-click the SP → RJ data row and verify **Drill through → Order Detail**. Confirm the route context is retained and the Back button returns. On Order Detail (or via the Filters pane if adding `Delivery Status[Status]`), compare on-time and late status results as appropriate.
+4. Confirm a valid empty intersection displays zero counts and a blank late rate. With Jan 2017, seller RR and customer SP, the overlay expects no rows. Validate page layouts, the 250-order rule, period comparisons and browser-independent screenshots before presentation.
+
+To replay the underlying counts offline, run `python -m src.powerbi_quality --fact raw/olist_powerbi_orders.csv`. It verifies all 3,847 grouped cells and 10 scenarios against the published outputs. This does not run the Power BI engine or test visual interactions.
 
 ## What's in the report
 
