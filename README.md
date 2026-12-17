@@ -2,7 +2,9 @@
 
 An independent data analysis case study using Olist's anonymized Brazilian e-commerce data. It is not commissioned by or affiliated with Olist. The analysis covers orders purchased January 2017 through August 2018; it does not describe Olist today.
 
-[Read the six-page report](Olist_Case_Study.pdf) · [Original Olist data on Kaggle](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce)
+**[Open the interactive dashboard](https://ashrafsharif953.github.io/olist-late-delivery-analysis/)** · **[Watch the 2:13 demo](https://ashrafsharif953.github.io/olist-late-delivery-analysis/demo.html)** · [Read the executive summary](EXECUTIVE_SUMMARY.md)
+
+[Full six-page report](Olist_Case_Study.pdf) · [Business recommendations](BUSINESS_RECOMMENDATIONS.md) · [Power BI Desktop build guide](POWERBI_GUIDE.md) · [SQL documentation](SQL_DOCS.md)
 
 **Business question:** Where should a marketplace operations team start auditing late deliveries, and how sensitive is the relationship between late arrival and low reviews to when customers answered?
 
@@ -23,7 +25,9 @@ The review result is descriptive. Restricting by answer time selects a different
 
 ## Reproduce
 
-These steps were tested with Python 3.10. First [download the publisher's dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), then extract the five CSVs listed below into `raw/`. No account-specific data or raw review text is needed. Run from the project directory:
+**Just open the dashboard:** use the [browser version](https://ashrafsharif953.github.io/olist-late-delivery-analysis/), or serve `docs/` locally with `python -m http.server 8000 --directory docs` and open `http://localhost:8000`. No raw files are required to view the published dashboard. It filters aggregate counts by purchase month, seller state and customer state. The review comparison is a fixed historical panel.
+
+**Rebuild from source:** these steps were tested with Python 3.10. First [download the publisher's dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), then extract the five CSVs listed below into `raw/`. No account-specific data or raw review text is needed. Run from the project directory:
 
 ```sh
 python -m venv .venv
@@ -36,6 +40,7 @@ python -m unittest discover -s tests -v
 python -m src.analyze
 python -m src.figures
 python -m src.report
+python -m src.build_dashboard
 ```
 
 `data_manifest.json` pins SHA-256 fingerprints for each input. The pipeline stops if they differ; inspect any new release first. `--allow-source-changes` is for exploration, not for recreating this fixed-scope case. The report prose refers to the pinned snapshot.
@@ -67,6 +72,8 @@ python -m src.report
 - `output/review_timing.csv`: receipt timing × estimated day × lateness cross-tab. Structurally empty combinations are absent.
 - `output/summary.json`: review coverage, data exceptions, route shares and fingerprints.
 - Four numbered charts and `Olist_Case_Study.pdf`: findings, methods, recommendations and diagnostic appendix.
+- `docs/`: GitHub Pages dashboard, additive monthly-route CSV, video, captions and transcript. The plotting library is bundled under its own [MIT license](docs/PLOTLY-LICENSE.txt).
+- `.github/workflows/tests.yml`: automated Python tests and a JavaScript syntax check on pushes and pull requests. Tests use the aggregate dashboard fixtures, so CI does not download raw Olist data.
 - `src/analyze.py`: validates unique keys and foreign keys, validates merge cardinality, and reconciles the order, corridor and low-review counts separately in SQLite. Tests cover midnight boundaries, multi-seller origin logic, latest-review selection, key uniqueness and weighting.
 
 ## Route audit shortlist
