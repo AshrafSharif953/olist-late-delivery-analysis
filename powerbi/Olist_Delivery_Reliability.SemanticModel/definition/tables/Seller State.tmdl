@@ -1,0 +1,19 @@
+/// Assigned seller state. Unassigned means there is no single origin state.
+table 'Seller State'
+	lineageTag: dd93fa3e-78ec-4006-ae9b-49fe034fa61c
+
+	column seller_state
+		dataType: string
+		isKey
+		lineageTag: 5b8a39e7-61e3-4bed-b282-53423053c3a9
+		summarizeBy: none
+		sourceColumn: seller_state
+
+	partition 'Seller State' = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("JcwxCoAwEETRu2ztJUyMQWF1SbQKKQRFbNLk/iDMVK+Y3V+KjCp1KOJG4AOYZhAyiDtQnmgk3PQAxs0cYcUWkkBayUbYTKxkT/iXDZzt6v1723NLrT8=", BinaryEncoding.Base64), Compression.Deflate)), {"seller_state"})
+				  , Typed = Table.TransformColumnTypes(Source, {{"seller_state", type text}}, "en-US")
+				in
+				    Typed
