@@ -33,6 +33,13 @@ The walkthrough video uses a synthetic voice (AI generated), not the author's.
 
 The review result is descriptive. Restricting by answer time selects a different set of customers. It does not show that late delivery has little effect or that the survey schedule caused the observed gap.
 
+## What I would do next, and what data I would need
+
+To identify whether a carrier or delivery stage drives the long tail: carrier IDs and timestamped pickup, hub, out-for-delivery and delivery scans for each order.  
+To compare corridors without treating straight-line distance as a carrier lane: verified warehouse origins, road distance, carrier assignments and scan events by shipment.  
+To test whether the pattern holds today: a current, complete order cohort with checkout promises and revisions, cancellations, undelivered orders and operational timestamps.  
+To test the review relationship fairly: the invitation schedule, send and response timestamps, and response coverage for each order.
+
 ## Reproduce
 
 **Just open the dashboard:** use the [browser version](https://ashrafsharif953.github.io/olist-late-delivery-analysis/), or serve `docs/` locally with `python -m http.server 8000 --directory docs` and open `http://localhost:8000`. No raw files are required to view the published dashboard. It filters aggregate counts by purchase month, seller state and customer state. The review comparison is a fixed historical panel.
