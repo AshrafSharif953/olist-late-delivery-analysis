@@ -12,9 +12,12 @@ def build(data, analysis, docs):
     tables, hashes = read_tables(data)
     require(hashes == json.loads((ROOT/'data_manifest.json').read_text()), 'Source fingerprints changed')
     orders, _, _ = make_cohort(tables)
-    cube = (orders.assign(late=orders.delay_days.gt(0), seller_state=orders.seller_state.fillna('Unassigned'))
-        .groupby(['month','seller_state','customer_state'], observed=True)
-        .late.agg(orders='size',late_orders='sum').reset_index())
+    base = orders.assign(late=orders.delay_days.gt(0), seller_state=orders.seller_state.fillna('Unassigned'))
+    grouped = base.groupby(['month','seller_state','customer_state'], observed=True)
+    cube = grouped.late.agg(orders='size',late_orders='sum').reset_index()
+    for column,label in [('transit_only','Transit only'),('seller_only','Seller handoff only'),
+                         ('both','Both'),('cause_unknown','Unknown')]:
+        cube[column] = grouped.delay_cause.apply(lambda values, target=label: int(values.eq(target).sum())).to_numpy()
     meta = json.loads((analysis/'summary.json').read_text())
     assigned = cube[cube.seller_state.ne('Unassigned')]
     require((int(cube.orders.sum()),int(cube.late_orders.sum())) == (meta['total_delivered'],meta['total_late']), 'Dashboard total differs from report')
@@ -26,9 +29,27 @@ def build(data, analysis, docs):
     review = [{'label': label, 'gap': round(float(s.loc[key,'gap_pp']),4),
                'n': int(s.loc[key,'retained']), 'cells': int(s.loc[key,'cells'])}
               for key,label in zip(spec,['All answer timings','At or after delivery'])]
+    costs = pd.read_csv(analysis/'cost_sensitivity.csv')
+    cost = [{ 'population':r.population,'scenario':r.scenario,'late_orders':int(r.late_orders),
+              'total':round(float(r.illustrative_total_cost),2),'per_late_order':round(float(r.cost_per_late_order),2)}
+            for r in costs.itertuples()]
+    handoff = pd.read_csv(analysis/'handoff_lateness.csv')
+    handoff_rows = [{'band':r.band,'orders':int(r.orders),'late':int(r.late_orders),
+                     'rate':round(float(r.late_rate),4)} for r in handoff.itertuples()]
+    assumptions = pd.read_csv(analysis/'cost_assumptions.csv')
     docs.mkdir(parents=True,exist_ok=True)
     cube.to_csv(docs/'monthly_routes.csv',index=False)
-    payload = {'columns':list(cube.columns),'rows':cube.values.tolist(),'review':review}
+    payload = {'columns':list(cube.columns),'rows':cube.values.tolist(),'review':review,
+               'cost':cost,'handoff':handoff_rows,
+               'cost_assumptions':assumptions.to_dict(orient='records'),
+               'causes':{'seller_only':int(cube.seller_only.sum()),'transit_only':int(cube.transit_only.sum()),
+                         'both':int(cube.both.sum()),'unknown':int(cube.cause_unknown.sum()),
+                         'seller_attributable':int(meta['seller_attributable_late']),
+                         'transit_attributable':int(meta['transit_attributable_late']),
+                         'seller_share_of_late':round(float(meta['seller_share_of_late']),4),
+                         'transit_share_of_late':round(float(meta['transit_share_of_late']),4),
+                         'handoff_late_orders':int(meta['handoff_late_orders']),
+                         'handoff_late_share':round(float(meta['handoff_late_share_of_delivered']),4)}}
     (docs/'data.json').write_text(json.dumps(payload,separators=(',',':'))+'\n',encoding='utf-8')
 
 
