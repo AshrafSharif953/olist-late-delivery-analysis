@@ -1,0 +1,38 @@
+{
+  "orders_with_distance": 94461,
+  "share_with_distance": 0.9818924565761983,
+  "median_distance_km": 433.946992083719,
+  "late_share_promise_too_tight": 0.007655795437145919,
+  "late_share_slow_transit": 0.9701423977951309,
+  "late_share_both": 0.013474199969376818,
+  "late_orders_classified": 6531,
+  "orders_with_promise_below_typical": 812,
+  "share_promise_below_typical": 0.008440485223953515,
+  "black_friday": {
+    "orders": 4657,
+    "late_rate": 0.16598668670818123,
+    "baseline_late_rate": 0.06348269564830074,
+    "median_promised": 23.0,
+    "baseline_promised": 24.0,
+    "median_actual": 14.0,
+    "baseline_actual": 10.0
+  },
+  "late_rate_shortest_promise": 0.25,
+  "late_rate_longest_promise": 0.03640352132704648,
+  "late_rate_smallest_seller": 0.0695106933848036,
+  "late_rate_largest_seller": 0.07184592078482907,
+  "late_rate_lightest": 0.06625215644245253,
+  "late_rate_heaviest": 0.09201787699167277,
+  "median_days_past_promise": 7.0,
+  "p90_days_past_promise": 22.0,
+  "share_late_within_3_days": 0.2861736334405145,
+  "promise_percentile_by_band": {
+    "0-100 km": 0.9549,
+    "100-300 km": 0.9474,
+    "300-600 km": 0.9317,
+    "600-1000 km": 0.928,
+    "1000-1500 km": 0.9099,
+    "1500+ km": 0.882
+  },
+  "routes_with_distance": 44
+}
