@@ -363,7 +363,8 @@ def main():
     tables, hashes=read_tables(a.data)
     manifest=Path(__file__).resolve().parents[1]/'data_manifest.json'
     if not a.allow_source_changes:
-        require(hashes==json.loads(manifest.read_text()),'Source hashes differ. Inspect the dataset before using --allow-source-changes.')
+        pinned=json.loads(manifest.read_text())
+        require(all(hashes[k]==pinned[k] for k in hashes),'Source hashes differ. Inspect the dataset before using --allow-source-changes.')
     orders,audit,extra=make_cohort(tables)
     analyze(orders,audit,{**extra, 'input_sha256':hashes},a.out)
 

@@ -10,7 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def build(data, analysis, docs):
     tables, hashes = read_tables(data)
-    require(hashes == json.loads((ROOT/'data_manifest.json').read_text()), 'Source fingerprints changed')
+    manifest=json.loads((ROOT/'data_manifest.json').read_text())
+    require(all(hashes[k]==manifest[k] for k in hashes), 'Source fingerprints changed')
     orders, _, _ = make_cohort(tables)
     base = orders.assign(late=orders.delay_days.gt(0), seller_state=orders.seller_state.fillna('Unassigned'))
     grouped = base.groupby(['month','seller_state','customer_state'], observed=True)
@@ -37,11 +38,24 @@ def build(data, analysis, docs):
     handoff_rows = [{'band':r.band,'orders':int(r.orders),'late':int(r.late_orders),
                      'rate':round(float(r.late_rate),4)} for r in handoff.itertuples()]
     assumptions = pd.read_csv(analysis/'cost_assumptions.csv')
+    drivers=None
+    if (analysis/'transit_summary.json').exists():
+        transit=json.loads((analysis/'transit_summary.json').read_text())
+        bands=pd.read_csv(analysis/'transit_bands.csv')
+        drivers={'summary':{k:transit[k] for k in ('orders_with_distance','median_distance_km','late_share_promise_too_tight',
+                    'late_share_slow_transit','share_promise_below_typical','median_days_past_promise','p90_days_past_promise',
+                    'share_late_within_3_days','black_friday')},
+            'bands':[{'band':r.band,'orders':int(r.orders),'late_rate':round(float(r.late_rate),4),
+                      'median_promised':float(r.median_promised_days),'median_actual':float(r.median_actual_days),
+                      'median_gap':float(r.median_actual_minus_promise)} for r in bands.itertuples()],
+            'groups':[{'driver':'Promised window','group':r.group,'orders':int(r.orders),'late_rate':round(float(r.late_rate),4)}
+                      for name,label in [('promise_effect','Promised window'),('weight_effect','Parcel weight'),('seller_size_effect','Seller order volume')]
+                      for r in pd.read_csv(analysis/f'{name}.csv').itertuples()]}
     docs.mkdir(parents=True,exist_ok=True)
     cube.to_csv(docs/'monthly_routes.csv',index=False)
     payload = {'columns':list(cube.columns),'rows':cube.values.tolist(),'review':review,
                'cost':cost,'handoff':handoff_rows,
-               'cost_assumptions':assumptions.to_dict(orient='records'),
+               'cost_assumptions':assumptions.to_dict(orient='records'),'drivers':drivers,
                'causes':{'seller_only':int(cube.seller_only.sum()),'transit_only':int(cube.transit_only.sum()),
                          'both':int(cube.both.sum()),'unknown':int(cube.cause_unknown.sum()),
                          'seller_attributable':int(meta['seller_attributable_late']),

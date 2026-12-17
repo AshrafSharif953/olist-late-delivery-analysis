@@ -32,6 +32,9 @@ def report(out, target):
     cause=pd.read_csv(out/'delay_causes.csv')
     hand=pd.read_csv(out/'handoff_lateness.csv').set_index('band')
     cost=pd.read_csv(out/'cost_sensitivity.csv')
+    bands=pd.read_csv(out/'transit_bands.csv')
+    transit=json.loads((out/'transit_summary.json').read_text())
+    groups={name:pd.read_csv(out/f'{name}.csv') for name in ('promise_effect','weight_effect','seller_size_effect')}
 
     def line(text, x, top, size=10, bold=False, color=INK):
         c.setFillColor(color); c.setFont('Helvetica-Bold' if bold else 'Helvetica',size)
@@ -50,7 +53,7 @@ def report(out, target):
         hr(56)
         hr(H-42)
         line(section,M,H-32,8,False,MUTED)
-        c.setFillColor(MUTED); c.setFont('Helvetica',8); c.drawRightString(W-M,22,f'{no:02d} / 07')
+        c.setFillColor(MUTED); c.setFont('Helvetica',8); c.drawRightString(W-M,22,f'{no:02d} / 08')
 
     def heading(title, sub):
         line(title,M,76,26,True)
@@ -150,7 +153,33 @@ def report(out, target):
         f'R$ {all_late.loc["high","cost_per_late_order"]:,.2f} per late order. Contact, make-good and churn inputs are assumptions, not Olist figures. The model estimates exposure, never ROI.',yy)
     para('Rule: a late order is "seller handoff only" when the handoff missed the earliest item shipping deadline and the recorded transit still fit the window that deadline left; "both" when transit also exceeded it; "transit only" when the handoff met the deadline. The carrier date is one order-level timestamp; the shipping deadline is per item.',M,yy-4,size=8,leading=11,color=MUTED)
     c.showPage()
-    start('Customer feedback',5)
+
+    start('Promise or transit',5)
+    heading('Promise or slow transit?', 'Every late order is compared with the typical delivery for its distance band, so a slow network and a mis-set estimate can be told apart.')
+    bf=transit['black_friday']
+    for i,(value,label) in enumerate([(f'{transit["late_share_promise_too_tight"]:.1%}','of late orders: promise too tight'),
+                                      ((f'{transit["median_days_past_promise"]:.0f} days'),'median past the promise'),
+                                      ((f'{bf["late_rate"]/bf["baseline_late_rate"]:.1f}x'),'Black Friday versus baseline')]):
+        x=M+i*BODY/3
+        c.setFillColor(SAND); c.roundRect(x,H-212,BODY/3-9,54,8,fill=1,stroke=0)
+        line(value,x+10,166,20,True,TEAL); line(label,x+10,193,8,False,MUTED)
+    for x,label in zip([M,M+128,M+205,M+280,M+355,M+430],['Distance','Delivered','Late rate','Promised','Actual','Actual - promise']):
+        line(label,x,226,9,True)
+    yy=250
+    for row in bands.itertuples():
+        for x,val in zip([M,M+128,M+205,M+280,M+355,M+430],[row.band,f'{int(row.orders):,}',f'{row.late_rate:.1%}',
+                          f'{row.median_promised_days:.0f}',f'{row.median_actual_days:.0f}',f'{row.median_actual_minus_promise:+.0f}']):
+            line(val,x,yy,9)
+        hr(yy+17); yy+=24
+    yy=block('The promise is generous, and it stretches with distance',
+        f'Across the six distance bands the median promise runs from <b>{bands.median_promised_days.min():.0f}</b> to <b>{bands.median_promised_days.max():.0f} days</b>, while the median delivery runs from <b>{bands.median_actual_days.min():.0f}</b> to <b>{bands.median_actual_days.max():.0f}</b>. Only <b>{transit["orders_with_promise_below_typical"]:,} orders ({transit["share_promise_below_typical"]:.1%})</b> had a promise shorter than the typical delivery for their distance, and only <b>{round(transit["late_share_promise_too_tight"]*6531):,} late orders</b> can be explained that way. The promise is not the defect.',yy+4)
+    yy=block('The tail is the defect',
+        f'<b>{transit["late_share_slow_transit"]:.1%}</b> of late orders were slower than the typical delivery for their distance. The median late order lands <b>{transit["median_days_past_promise"]:.0f} days</b> past the promise and the 90th percentile <b>{transit["p90_days_past_promise"]:.0f} days</b>; <b>{1-transit["share_late_within_3_days"]:.0%}</b> are more than three days late. Distance and weight move the rate modestly ({bands.late_rate.iloc[0]:.1%} under 100 km to {bands.late_rate.iloc[-1]:.1%} beyond 1,500 km; {groups["weight_effect"].late_rate.iloc[0]:.1%} under 0.5 kg to {groups["weight_effect"].late_rate.iloc[-1]:.1%} above 10 kg). Seller volume does almost nothing ({groups["seller_size_effect"].late_rate.min():.1%} to {groups["seller_size_effect"].late_rate.max():.1%} across volume groups), so this is a network problem, not a few small sellers.',yy)
+    yy=block('Capacity shocks, with the promise unchanged',
+        f'Black Friday week: <b>{bf["late_rate"]:.1%}</b> late against a {bf["baseline_late_rate"]:.1%} baseline, median actual delivery {bf["median_actual"]:.0f} days against {bf["baseline_actual"]:.0f}, while the promise moved only from {bf["baseline_promised"]:.0f} to {bf["median_promised"]:.0f} days. March 2018 stays at <b>19.3%</b> late after holding the distance mix fixed, against 4.7% in April. Sao Paulo to Rio de Janeiro is the sharpest case: a median 383 km, a 25-day promise, a 13-day median delivery, but a 90th percentile of 31 days, so the promise fails on the tail rather than the middle.',yy)
+    para('Distance uses the mean coordinate of each zip prefix, so it is a straight-line proxy, not road distance or a carrier lane. The source has no carrier name, and the typical-delivery comparison is a distance-band median rather than a modelled transit time.',M,yy-4,size=8,leading=11,color=MUTED)
+    c.showPage()
+    start('Customer feedback',6)
     heading('When did customers answer?', 'A low rating is 1 or 2 stars. Lateness is receipt after the estimated calendar date.')
     y=image('03_rating_by_speed',154)
     para(f'Before adjustment, <b>{ratings.loc[True,"rate"]:.1%}</b> of late rated orders had low ratings versus <b>{ratings.loc[False,"rate"]:.1%}</b> of on-time rated orders. Delivery took a median of {int(d["median_transit_late"])} calendar days for late orders versus {int(d["median_transit_on_time"])} for on-time orders, among all eligible delivered orders.',M+4,y+4,width=BODY-8,size=10,leading=14)
@@ -160,7 +189,7 @@ def report(out, target):
     para(f'<b>Fixed mix, {int(fixed.cells)} cells:</b> All timings: {fixed.late_rate:.1%} late vs {fixed.on_time_rate:.1%} on time (n={int(fixed.retained):,}). At or after delivery: {post.late_rate:.1%} vs {post.on_time_rate:.1%} (n={int(post.retained):,}). These are standardized low-rating rates.',M+4,y+58,width=BODY-8,size=10,leading=14)
     c.showPage()
 
-    start('Methods, limits and source',6)
+    start('Methods, limits and source',7)
     heading('How the numbers were built', 'One order is one observation. Five source tables; no raw review text used.')
     yy=159
     line('Cohort flow',M,yy,12,True); yy+=24
@@ -179,7 +208,7 @@ def report(out, target):
     assert yy<H-48, yy
     c.showPage()
 
-    start('Diagnostic appendix',7)
+    start('Diagnostic appendix',8)
     heading('Could the due date explain the shift?', 'Follow-up check: split answers before recorded delivery by whether the estimated calendar date had ended.')
     rows=pd.read_csv(out/'review_timing.csv')
     yy=block('Most pre-delivery late-order answers came after the due date',
