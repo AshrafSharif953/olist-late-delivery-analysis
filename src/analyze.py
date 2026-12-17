@@ -128,6 +128,13 @@ def analyze(orders, audit, extra, out):
     orders = orders.assign(late=orders.delay_days.gt(0), reviewed=orders.review_score.notna())
     routes = orders[orders.geo.ne('Ambiguous')].groupby(['seller_state','customer_state']).late.agg(orders='size',late_orders='sum').reset_index()
     routes['late_rate'] = routes.late_orders/routes.orders
+    # Historical triage benchmark only; routes have different mix and this is not a forecast.
+    route_orders, route_late = routes.orders.sum(), routes.late_orders.sum()
+    routes['share_of_assigned_orders'] = routes.orders / route_orders
+    routes['share_of_assigned_late'] = routes.late_orders / route_late
+    routes['expected_late_at_assigned_rate'] = routes.orders * route_late / route_orders
+    routes['late_above_assigned_benchmark'] = routes.late_orders - routes.expected_late_at_assigned_rate
+    routes['late_rate_vs_assigned_pp'] = 100 * (routes.late_rate - route_late / route_orders)
     routes['corridor'] = routes.seller_state+' to '+routes.customer_state
     routes = routes.sort_values(['late_orders','orders','corridor'],ascending=[False,False,True]).reset_index(drop=True)
     months = orders.groupby('month').late.agg(orders='size',late_orders='sum').reset_index()

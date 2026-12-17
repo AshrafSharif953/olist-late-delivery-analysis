@@ -47,7 +47,7 @@ def report(out, target):
         hr(56)
         hr(H-42)
         line(section,M,H-32,8,False,MUTED)
-        c.setFillColor(MUTED); c.setFont('Helvetica',8); c.drawRightString(W-M,22,f'{no:02d} / 05')
+        c.setFillColor(MUTED); c.setFont('Helvetica',8); c.drawRightString(W-M,22,f'{no:02d} / 06')
 
     def heading(title, sub):
         line(title,M,76,26,True)
@@ -90,16 +90,39 @@ def report(out, target):
     para(f'March 2018 recorded <b>{int(month.loc["2018-03","late_orders"]):,}</b> late orders out of {int(month.loc["2018-03","orders"]):,} delivered ({month.loc["2018-03","late_rate"]:.1%}). June was {month.loc["2018-06","late_rate"]:.1%}. The March Wilson reference interval is {month.loc["2018-03","wilson_low"]:.1%} to {month.loc["2018-03","wilson_high"]:.1%}; shared events or sellers can make its independence assumption too optimistic. The chart does not identify what caused the swing.',M+4,y+4,width=BODY-8,size=10,leading=14)
     c.showPage()
 
-    start('Customer feedback',3)
+    start('Route audit priorities',3)
+    heading('Which route should be audited first?', 'Rank comparable-volume routes by the observed count above an aggregate historical benchmark, then confirm the priority with recent data.')
+    assigned_rate=d['total_route_late']/d['total_route_orders']
+    yy=block('Start with Sao Paulo to Rio de Janeiro',
+        f'It carried {r.loc["SP to RJ","share_of_assigned_orders"]:.1%} of assigned deliveries but {r.loc["SP to RJ","share_of_assigned_late"]:.1%} of assigned late orders. Its late rate was {r.loc["SP to RJ","late_rate_vs_assigned_pp"]:+.1f} percentage points versus the {assigned_rate:.1%} assigned baseline.',167)
+    choices=r[r.orders.ge(1000)].nlargest(3,'late_above_assigned_benchmark')
+    choice_names={'SP to RJ':'Sao Paulo to Rio de Janeiro','SP to BA':'Sao Paulo to Bahia','SP to ES':'Sao Paulo to Espirito Santo','SP to SP':'Sao Paulo to Sao Paulo'}
+    xs=[M,M+158,M+219,M+277,M+349,M+427]
+    for x,label in zip(xs,['Route','Orders','Late','Late rate','Late share','Vs baseline']): line(label,x,yy,9,True)
+    yy+=22
+    for route in [*choices.index,'SP to SP']:
+        row=r.loc[route]
+        for x,val in zip(xs,[choice_names.get(route,route),f'{int(row.orders):,}',f'{int(row.late_orders):,}',f'{row.late_rate:.1%}',f'{row.share_of_assigned_late:.1%}',f'{row.late_rate_vs_assigned_pp:+.1f} pp']):
+            line(val,x,yy,9,bold=route=='SP to RJ')
+        hr(yy+18); yy+=26
+    yy=block('Burden vs. unusual performance',
+        f'The top three rows are the ranking among routes with at least 1,000 assigned deliveries, a screening rule for this case. Within-Sao-Paulo is a volume comparator, not the fourth priority. The simple baseline arithmetic gives roughly {r.loc["SP to RJ","late_above_assigned_benchmark"]:,.0f} late orders above benchmark for the top route. It is a triage statistic, not a forecast or a count of avoidable orders.',yy+14)
+    yy=block('What to check first',
+        'Start with a recent cohort on that route. Break delays into seller handling and carrier transit using handoff and scan data, and compare the estimate shown at checkout with any updates. If the current route does not stand out on both late count and rate, revise the audit queue.',yy)
+    block('Denominator', f'Route metrics use {d["total_route_orders"]:,} assigned deliveries and {d["total_route_late"]:,} assigned late orders only. Product mix, seller mix and distance may differ across routes; the aggregate benchmark does not control for them.',yy)
+    c.showPage()
+
+    start('Customer feedback',4)
     heading('When did customers answer?', 'A low rating is 1 or 2 stars. Lateness is receipt after the estimated calendar date.')
     y=image('03_rating_by_speed',154)
     para(f'Before adjustment, <b>{ratings.loc[True,"rate"]:.1%}</b> of late rated orders had low ratings versus <b>{ratings.loc[False,"rate"]:.1%}</b> of on-time rated orders. Delivery took a median of {int(d["median_transit_late"])} calendar days for late orders versus {int(d["median_transit_on_time"])} for on-time orders, among all eligible delivered orders.',M+4,y+4,width=BODY-8,size=10,leading=14)
     hr(y+50)
     y=image('04_review_timing_sensitivity',y+55)
     para(f'Olist says survey requests can be sent at receipt or when the estimate is due. <b>{d["reviews_before_delivery_late"]:,} of {int(ratings.loc[True,"n"]):,}</b> late-order answers came before recorded delivery, versus <b>{d["reviews_before_delivery_on_time"]:,} of {int(ratings.loc[False,"n"]):,}</b> on time. Restricting to later answers changes who is observed; +{post.gap_pp:.1f} pp describes that subset and is not an estimate of the effect of lateness.',M+4,y+4,width=BODY-8,size=10,leading=14)
+    para(f'<b>Fixed mix, {int(fixed.cells)} cells:</b> All timings: {fixed.late_rate:.1%} late vs {fixed.on_time_rate:.1%} on time (n={int(fixed.retained):,}). At or after delivery: {post.late_rate:.1%} vs {post.on_time_rate:.1%} (n={int(post.retained):,}). These are standardized low-rating rates.',M+4,y+58,width=BODY-8,size=10,leading=14)
     c.showPage()
 
-    start('Methods, limits and source',4)
+    start('Methods, limits and source',5)
     heading('How the numbers were built', 'One order is one observation. Five source tables; no raw review text used.')
     yy=159
     line('Cohort flow',M,yy,12,True); yy+=24
@@ -118,7 +141,7 @@ def report(out, target):
     assert yy<H-48, yy
     c.showPage()
 
-    start('Diagnostic appendix',5)
+    start('Diagnostic appendix',6)
     heading('Could the due date explain the shift?', 'Follow-up check: split answers before recorded delivery by whether the estimated calendar date had ended.')
     rows=pd.read_csv(out/'review_timing.csv')
     yy=block('Most pre-delivery late-order answers came after the due date',
