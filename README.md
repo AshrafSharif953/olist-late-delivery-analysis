@@ -97,6 +97,7 @@ python -m unittest discover -s tests -v
 python -m src.analyze
 python -m src.figures
 python -m src.report
+python -m src.executive_brief
 python -m src.build_dashboard
 python -m src.build_powerbi_data --data raw --out raw/olist_powerbi_orders.csv
 python -m src.powerbi_quality --fact raw/olist_powerbi_orders.csv
@@ -130,7 +131,7 @@ python -m src.powerbi_quality --fact raw/olist_powerbi_orders.csv
 - `output/sensitivity.csv`: kept cells, n by arm, standardized rates and late-minus-on-time gaps. The reported n counts observations, not matched pairs.
 - `output/review_timing.csv`: receipt timing × estimated day × lateness cross-tab. Structurally empty combinations are absent.
 - `output/summary.json`: review coverage, data exceptions, route shares and fingerprints.
-- Four numbered charts and `Olist_Case_Study.pdf`: findings, methods, recommendations and diagnostic appendix.
+- Four numbered charts and `Olist_Case_Study.pdf`: findings, methods, recommendations and diagnostic appendix. `src/executive_brief.py` rebuilds `powerbi/v2/EXECUTIVE_BRIEF.pdf` from `output/` and the quality log, and stops if any figure moves.
 - `powerbi/`: both native `.pbip` source bundles. The v2 model uses private/local order data and has five analysis pages plus a hidden drillthrough target. Opened in Power BI Desktop on 17 December 2026 with the figures matching.
 - `docs/`: GitHub Pages dashboard, additive monthly-route CSV, video, captions and transcript. The plotting library is bundled under its own [MIT license](docs/PLOTLY-LICENSE.txt).
 - `.github/workflows/tests.yml`: automated Python tests and a JavaScript syntax check on pushes and pull requests. Tests use the aggregate dashboard fixtures, so CI does not download raw Olist data.

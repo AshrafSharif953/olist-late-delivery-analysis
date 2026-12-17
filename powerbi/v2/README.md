@@ -2,7 +2,7 @@
 
 **Built against Microsoft's official PBIP, enhanced PBIR and TMDL schemas, and opened in Power BI Desktop on 17 December 2026: 96,203 delivered, 6,531 late and 6.8% with no filters, and seller SP with customer RJ giving 8,111 delivered and 1,152 late.** This is native project source, not a `.pbix` or `.pbit` export. The [original aggregate edition](../README.md) is preserved separately; the browser dashboard is unchanged.
 
-**[Executive brief PDF](EXECUTIVE_BRIEF.pdf)** (its validation page predates the 17 December 2026 Desktop check) · **[Illustrative layout gallery](mockups/README.md)** · **[Download PBIP source ZIP](Olist_Delivery_Intelligence_v2_PBIP.zip)**
+**[Executive brief PDF](EXECUTIVE_BRIEF.pdf)** · **[Illustrative layout gallery](mockups/README.md)** · **[Download PBIP source ZIP](Olist_Delivery_Intelligence_v2_PBIP.zip)**
 
 | Technical documentation | What it covers |
 |---|---|
