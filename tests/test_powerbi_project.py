@@ -28,14 +28,14 @@ class PowerBIProjectArchiveTest(unittest.TestCase):
             self.assertIn('File.Contents(pOrdersCsvPath)', source)
             self.assertNotIn('Binary.FromText', source)
 
-    def test_five_visible_pages_and_one_route_drillthrough_binding(self):
+    def test_six_visible_pages_and_one_route_drillthrough_binding(self):
         def read(z,n): return json.loads(z.read(n))
         with zipfile.ZipFile(ZIP) as z:
             prefix = NAME+'.Report/definition/pages/'
             pages = read(z,prefix+'pages.json')
             ordered = [read(z,prefix+p+'/page.json') for p in pages['pageOrder']]
             self.assertEqual([p['displayName'] for p in ordered if p.get('visibility')!='HiddenInViewMode'],[
-                'Executive Overview','Geographic Analysis','Time Analysis','Route Performance','Insights & Recommendations',
+                'Executive Overview','Geographic Analysis','Time Analysis','Route Performance','Delay Causes','Insights & Recommendations',
             ])
             hidden = [p for p in ordered if p.get('visibility')=='HiddenInViewMode']
             self.assertEqual(len(hidden),1)
@@ -46,7 +46,17 @@ class PowerBIProjectArchiveTest(unittest.TestCase):
             self.assertEqual(param['fieldExpr'],detail['filterConfig']['filters'][0]['field'])
             self.assertEqual(param['fieldExpr']['Column']['Expression']['SourceRef']['Entity'],'Route')
             self.assertEqual(param['fieldExpr']['Column']['Property'],'Route')
-            self.assertEqual(sum(n.endswith('/visual.json') for n in z.namelist()),43)
+            self.assertEqual(sum(n.endswith('/visual.json') for n in z.namelist()),52)
+            cause_page=pages['pageOrder'][4]
+            cause_visuals=[read(z,prefix+cause_page+'/visuals/'+v+'/visual.json')
+                           for v in __import__('os').listdir(ROOT/'powerbi'/'v2'/f'{NAME}.Report'/'definition'/'pages'/cause_page/'visuals')]
+            self.assertTrue(any(v['visual']['visualType']=='barChart' and 'Series' in v['visual'].get('query',{}).get('queryState',{}) for v in cause_visuals))
+            fact=z.read(f'{NAME}.SemanticModel/definition/tables/Fact Orders.tmdl').decode()
+            for column in ('Carrier Date','Shipping Limit Date','Handoff Delay Days','Delay Cause'):
+                self.assertIn(f"column '{column}'",fact)
+            for measure in ('Handoff Late Orders','Seller-Attributable Late Rate','Transit-Attributable Late Rate','Seller Share of Late'):
+                self.assertIn(f"measure '{measure}'",fact)
+            self.assertIn('Columns=13',fact)
 
 
 if __name__ == '__main__': unittest.main()
