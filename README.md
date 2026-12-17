@@ -6,9 +6,9 @@ An independent data analysis case study using Olist's anonymized Brazilian e-com
 |---|---|
 | [Interactive browser dashboard](https://ashrafsharif953.github.io/olist-late-delivery-analysis/) · [2:13 demo](https://ashrafsharif953.github.io/olist-late-delivery-analysis/demo.html) | [Power BI 2.0 native project](powerbi/v2/README.md) · [Windows setup guide](POWERBI_GUIDE.md) |
 | [Executive brief PDF](powerbi/v2/EXECUTIVE_BRIEF.pdf) · [Full case report](Olist_Case_Study.pdf) | [Illustrative page designs](powerbi/v2/mockups/README.md) (not Desktop screenshots) |
-| [Why orders were late](powerbi/v2/METHODOLOGY.md#cause-attribution) · [Cost scenarios](powerbi/v2/METHODOLOGY.md#cost-sensitivity) (illustrative assumptions) | [Business recommendations](BUSINESS_RECOMMENDATIONS.md) · [SQL documentation](SQL_DOCS.md) | [Data dictionary](powerbi/v2/DATA_DICTIONARY.md) · [Methodology](powerbi/v2/METHODOLOGY.md) · [DAX reference](powerbi/v2/DAX_REFERENCE.md) · [Limitations](powerbi/v2/LIMITATIONS.md) |
+| [Why orders were late](powerbi/v2/METHODOLOGY.md#cause-attribution) · [Promise or slow transit](powerbi/v2/METHODOLOGY.md#transit-drivers) · [Cost scenarios](powerbi/v2/METHODOLOGY.md#cost-sensitivity) | [Business recommendations](BUSINESS_RECOMMENDATIONS.md) · [SQL documentation](SQL_DOCS.md) | [Data dictionary](powerbi/v2/DATA_DICTIONARY.md) · [Methodology](powerbi/v2/METHODOLOGY.md) · [DAX reference](powerbi/v2/DAX_REFERENCE.md) · [Limitations](powerbi/v2/LIMITATIONS.md) |
 
-**Verification:** 96,203 order rows, 3,847 monthly-route cells, 429 route cause cells and 13 filter scenarios reconciled offline. The [quality log](powerbi/v2/quality_report.json) lists nulls, flags and expected counts. The native project still needs a Power BI Desktop test on Windows for refresh, DAX and drillthrough.
+**Verification:** 96,203 order rows, 3,847 monthly-route cells, 429 route cause cells, 13 filter scenarios and 94,461 distance-resolved orders reconciled offline. The [quality log](powerbi/v2/quality_report.json) lists nulls, flags and expected counts. The native project still needs a Power BI Desktop test on Windows for refresh, DAX and drillthrough.
 
 **Business question:** Where should a marketplace operations team start auditing late deliveries, and how sensitive is the relationship between late arrival and low reviews to when customers answered?
 
