@@ -1,0 +1,11 @@
+relationship 5dc4078e-b947-4bf8-baa6-6ebe4129d53d
+	fromColumn: 'Monthly Routes'.'Month Start'
+	toColumn: 'Purchase Month'.'Month Start'
+
+relationship 3e558dec-6226-4348-8adb-d049cbafeddb
+	fromColumn: 'Monthly Routes'.seller_state
+	toColumn: 'Seller State'.seller_state
+
+relationship 2df263ee-57da-45af-a0c1-b4a5318e0416
+	fromColumn: 'Monthly Routes'.customer_state
+	toColumn: 'Customer State'.customer_state
