@@ -19,7 +19,7 @@ function roll(rows,key){
 }
 async function init(){
   const resp=await fetch('data.json'); if(!resp.ok)throw new Error(`Cannot load aggregate data (${resp.status})`);
-  const {rows,review,cost,handoff,causes,cost_assumptions}=await resp.json();
+  const {rows,review,cost,handoff,causes,cost_assumptions,drivers}=await resp.json();
   const money=new Intl.NumberFormat('en-US',{style:'currency',currency:'BRL',maximumFractionDigits:0});
   const money2=new Intl.NumberFormat('en-US',{style:'currency',currency:'BRL',minimumFractionDigits:2,maximumFractionDigits:2});
   if(!Array.isArray(rows)||!rows.length)throw new Error('No dashboard data was returned');
@@ -79,6 +79,17 @@ async function init(){
   for(const id of ['start','end','origin','dest','sort','min'])$(id).addEventListener('change',render);
   $('reset').addEventListener('click',()=>{defaultFilters();render();});
   render();
+  if(drivers){
+    const d=drivers.summary,bf=d.black_friday;
+    $('driver-answer').textContent=`${(d.late_share_slow_transit*100).toFixed(0)}% of late orders were slower than the typical delivery for their distance, while ${(d.late_share_promise_too_tight*100).toFixed(1)}% can be explained by a promise shorter than that typical delivery. The median late order lands ${d.median_days_past_promise} days past the promise, and one in ten lands ${d.p90_days_past_promise} days past it.`;
+    table('band-table',drivers.bands.map(b=>[b.band,fmt.format(b.orders),pct(b.late_rate,1),b.median_promised,b.median_actual,(b.median_gap>0?'+':'')+b.median_gap]),6);
+    table('driver-table',drivers.groups.map(g=>[g.driver,g.group,fmt.format(g.orders),pct(g.late_rate,1)]),4);
+    $('driver-note').textContent=`Black Friday week: ${pct(bf.late_rate,1)} late against a ${pct(bf.baseline_late_rate,1)} baseline, with the median actual delivery at ${bf.median_actual} days versus ${bf.baseline_actual}, while the promise moved only from ${bf.baseline_promised} to ${bf.median_promised} days. That is capacity, not a mis-set estimate.`;
+    if(plot) Plotly.react('driver-chart',[
+      {name:'Median promised days',x:drivers.bands.map(b=>b.band),y:drivers.bands.map(b=>b.median_promised),type:'bar',marker:{color:'#c9d6d2'}},
+      {name:'Median actual days',x:drivers.bands.map(b=>b.band),y:drivers.bands.map(b=>b.median_actual),type:'bar',marker:{color:teal}}],
+      {...theme,height:300,barmode:'group',yaxis:{title:{text:'Calendar days'},gridcolor:'#eae9ea',rangemode:'tozero'},xaxis:{automargin:true},legend:{orientation:'h',y:-0.25},margin:{l:46,r:14,t:14,b:70}},cfg);
+  }
   if(handoff){ table('handoff-table',handoff.map(h=>[h.band,fmt.format(h.orders),fmt.format(h.late),pct(h.rate,1)]),4); }
   if(cost){
     const wanted=['All late orders','Sao Paulo to Rio de Janeiro late orders'];
