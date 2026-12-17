@@ -31,6 +31,25 @@ Three terms, applied to four observed late populations (all late orders, seller-
 
 At the mid case the churn term is 58% of the total (R$19,620 of R$33,827), contact is 22% and make-good 20%. A company that knows only its contact and refund costs still does not have the answer: the number that moves the result is repeat purchase after a late delivery. That is also the hardest one to measure, which is the honest reason this stays a worksheet.
 
+### One assumption at a time
+
+Each row varies one of the six assumptions above and holds the other five at their mid values. No new input enters, and the totals are the same model applied to all 6,531 late orders, rounded the way `cost_scenarios` rounds the contacted, resend and churn counts.
+
+| Assumption | Low / mid / high | Total at low | Total at mid | Total at high | Swing |
+|---|---|---:|---:|---:|---:|
+| Incremental churn among late customers | 2% / 5% / 9% | R$22,067 | R$33,827 | R$49,487 | R$27,420 |
+| Lost contribution per churned customer | R$40 / 60 / 80 | R$27,287 | R$33,827 | R$40,367 | R$13,080 |
+| Share needing a resend or partial refund | 1% / 3% / 6% | R$29,242 | R$33,827 | R$40,687 | R$11,445 |
+| Proactive contact cost per late order | R$0.75 / 1.50 / 3.00 | R$30,154 | R$33,827 | R$41,174 | R$11,020 |
+| Share of late orders contacted | 50% / 75% / 100% | R$31,379 | R$33,827 | R$36,276 | R$4,898 |
+| Resend or make-good cost per case | R$25 / 35 / 45 | R$31,867 | R$33,827 | R$35,787 | R$3,920 |
+
+The churn share moves the total by R$27,420, about twice the next largest swing and seven times the smallest. That is the input to replace first, and the one no public marketplace dataset carries.
+
+The model also has a break-even inside its own range. The churn term equals contact plus make-good combined when incremental churn reaches 3.6% (R$14,207 divided by 6,531 orders times R$60). Below that line the direct service cost dominates the total; above it, retention does. Because the range runs from 2% to 9%, the answer straddles the break-even, so no single total can be read as the answer.
+
+This is a one-at-a-time sensitivity, not a probability distribution. The six inputs are not independent in reality: a customer who churns also received the contact, and the make-good cost and churn share move together when a delay is handled badly.
+
 Replace in this order:
 
 1. Share contacted and contact cost. Cheapest, from the helpdesk and the messaging bill.
