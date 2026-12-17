@@ -1,6 +1,6 @@
 # Rebuild the dashboard in Power BI Desktop (Windows)
 
-**Option A: Open the new order-level native project.** Start with [Olist Delivery Intelligence 2.0](powerbi/v2/README.md). It has five visible pages, a route-to-order detail target, and a star schema that imports a separately prepared 96,203-row order-grain CSV. It is built against Microsoft's official PBIP/PBIR and TMDL schemas, but it has not been opened in Power BI Desktop and needs testing on Windows. The public archive does not contain order rows; the v2 guide shows how to produce the CSV and set the local path.
+**Option A: Open the new order-level native project.** Start with [Olist Delivery Intelligence 2.0](powerbi/v2/README.md). It has five visible pages, a route-to-order detail target, and a star schema that imports a separately prepared 96,203-row order-grain CSV. It is built against Microsoft's official PBIP/PBIR and TMDL schemas, and it was opened in Power BI Desktop on 17 December 2026 with the figures matching: 96,203 delivered, 6,531 late and 6.8% with no filters; seller SP with customer RJ gives 8,111 delivered and 1,152 late. The public archive does not contain order rows; the v2 guide shows how to produce the CSV and set the local path.
 
 **Option B: Use the first aggregate PBIP.** The [original aggregate project](powerbi/README.md) stays available with its embedded aggregate snapshot and one page. It is not the order-level dashboard.
 

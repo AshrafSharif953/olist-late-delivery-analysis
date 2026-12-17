@@ -16,7 +16,7 @@ An independent data analysis case study using Olist's anonymized Brazilian e-com
 
 The walkthrough video uses a synthetic voice (AI generated), not the author's.
 
-**Verification:** 96,203 order rows, 3,847 monthly-route cells, 429 route cause cells, 13 filter scenarios and 94,461 distance-resolved orders reconciled offline. The [quality log](powerbi/v2/quality_report.json) lists nulls, flags and expected counts. The native project still needs a Power BI Desktop test on Windows for refresh, DAX and drillthrough.
+**Verification:** 96,203 order rows, 3,847 monthly-route cells, 429 route cause cells, 13 filter scenarios and 94,461 distance-resolved orders reconciled offline. The [quality log](powerbi/v2/quality_report.json) lists nulls, flags and expected counts. The native project was opened in Power BI Desktop on 17 December 2026 and the figures matched: 96,203 delivered, 6,531 late and 6.8% with no filters; seller SP with customer RJ gives 8,111 delivered and 1,152 late.
 
 **Business question:** Where should a marketplace operations team start auditing late deliveries, and how sensitive is the relationship between late arrival and low reviews to when customers answered?
 
@@ -39,12 +39,46 @@ The walkthrough video uses a synthetic voice (AI generated), not the author's.
 
 The review result is descriptive. Restricting by answer time selects a different set of customers. It does not show that late delivery has little effect or that the survey schedule caused the observed gap.
 
+## What this analysis does not claim
+
+- **No cause.** A late handoff or slow transit is a label on recorded timestamps, not a reason. The source has no carrier, warehouse or pricing field, so nothing here names a responsible party or a fix.
+- **No forecast.** Every figure describes orders purchased between January 2017 and August 2018. It says nothing about current performance, and the Black Friday and March 2018 movements are one historical episode rather than a model.
+- **No savings or return.** No cost is observed in this data. The [cost appendix](COST_SCENARIOS.md) is built from six declared assumptions and reports exposure, never avoided cost or return on investment.
+- **No effect from changing the survey timing.** The 22.9 against 2.8 point contrast compares different sets of customers. It does not show what would happen if the invitation were sent earlier or later.
+
 ## What I would do next, and what data I would need
 
 To identify whether a carrier or delivery stage drives the long tail: carrier IDs and timestamped pickup, hub, out-for-delivery and delivery scans for each order.  
 To compare corridors without treating straight-line distance as a carrier lane: verified warehouse origins, road distance, carrier assignments and scan events by shipment.  
 To test whether the pattern holds today: a current, complete order cohort with checkout promises and revisions, cancellations, undelivered orders and operational timestamps.  
 To test the review relationship fairly: the invitation schedule, send and response timestamps, and response coverage for each order.
+
+## Reproducing the headline numbers
+
+One command from the five source CSVs, with no Power BI Desktop and no saved intermediate file:
+
+```sh
+python -m pip install -r requirements.txt
+python -m src.verify_headline --data raw
+```
+
+```
+Olist late-delivery case: headline numbers from the five source CSVs
+
+  delivered orders                  96,203
+  late orders                        6,531
+  late rate                           6.8%
+  assigned-route delivered          95,696
+  assigned-route late                6,528
+  assigned-route late rate           6.82%
+  SP -> RJ delivered                 8,111
+  SP -> RJ late                      1,152
+  SP -> RJ late rate                 14.2%
+
+All 9 values match the published case.
+```
+
+`src/verify_headline.py` reads the same five files through the same cohort rules as the rest of the analysis, checks the SHA-256 fingerprints in `data_manifest.json` first, and exits non-zero if a value differs. The assigned-route rows leave out the 507 orders with more than one seller state; SP → RJ is the corridor the audit shortlist starts with.
 
 ## Reproduce
 
@@ -97,7 +131,7 @@ python -m src.powerbi_quality --fact raw/olist_powerbi_orders.csv
 - `output/review_timing.csv`: receipt timing × estimated day × lateness cross-tab. Structurally empty combinations are absent.
 - `output/summary.json`: review coverage, data exceptions, route shares and fingerprints.
 - Four numbered charts and `Olist_Case_Study.pdf`: findings, methods, recommendations and diagnostic appendix.
-- `powerbi/`: both native `.pbip` source bundles. The v2 model uses private/local order data and has five analysis pages plus a hidden drillthrough target. Schema-checked, not yet tested in Desktop.
+- `powerbi/`: both native `.pbip` source bundles. The v2 model uses private/local order data and has five analysis pages plus a hidden drillthrough target. Opened in Power BI Desktop on 17 December 2026 with the figures matching.
 - `docs/`: GitHub Pages dashboard, additive monthly-route CSV, video, captions and transcript. The plotting library is bundled under its own [MIT license](docs/PLOTLY-LICENSE.txt).
 - `.github/workflows/tests.yml`: automated Python tests and a JavaScript syntax check on pushes and pull requests. Tests use the aggregate dashboard fixtures, so CI does not download raw Olist data.
 - `src/analyze.py`: validates unique keys and foreign keys, validates merge cardinality, and reconciles the order, corridor and low-review counts separately in SQLite. Tests cover midnight boundaries, multi-seller origin logic, latest-review selection, key uniqueness and weighting.
