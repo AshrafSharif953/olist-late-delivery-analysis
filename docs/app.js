@@ -21,6 +21,7 @@ async function init(){
   const resp=await fetch('data.json'); if(!resp.ok)throw new Error(`Cannot load aggregate data (${resp.status})`);
   const {rows,review,cost,handoff,causes,cost_assumptions}=await resp.json();
   const money=new Intl.NumberFormat('en-US',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+  const money2=new Intl.NumberFormat('en-US',{style:'currency',currency:'BRL',minimumFractionDigits:2,maximumFractionDigits:2});
   if(!Array.isArray(rows)||!rows.length)throw new Error('No dashboard data was returned');
   const months=[...new Set(rows.map(r=>r[0]))].sort();
   const codes=i=>[...new Set(rows.map(r=>r[i]))].sort();
@@ -84,7 +85,7 @@ async function init(){
     const rowsCost=wanted.map(label=>{
       const set=cost.filter(c=>c.population===label); if(!set.length)return null;
       const pick=s=>set.find(c=>c.scenario===s);
-      return [label,fmt.format(pick('mid').late_orders),money.format(pick('low').total),money.format(pick('mid').total),money.format(pick('high').total),money.format(pick('mid').per_late_order)];
+      return [label,fmt.format(pick('mid').late_orders),money.format(pick('low').total),money.format(pick('mid').total),money.format(pick('high').total),money2.format(pick('mid').per_late_order)];
     }).filter(Boolean);
     table('cost-table',rowsCost,6);
   }
