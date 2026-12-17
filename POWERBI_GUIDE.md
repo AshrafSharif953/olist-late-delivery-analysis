@@ -1,6 +1,8 @@
 # Rebuild the dashboard in Power BI Desktop (Windows)
 
-This is a build guide, not a `.pbix` file. The interactive browser dashboard is a separate implementation. It uses the same historical aggregate data; live Olist data is not connected. The steps and DAX are supplied for Windows Power BI Desktop and were not executed in Desktop.
+**Option A: Open the native project.** Start with the [Power BI Project folder](powerbi/README.md) or [download the complete `.pbip` project ZIP](powerbi/Olist_Delivery_Reliability_PBIP.zip). It is built against Microsoft's official PBIP/PBIR and TMDL schemas, but it has not been opened in Power BI Desktop and needs testing on Windows. Extract the full archive, open the `.pbip`, then refresh the embedded aggregate tables. It is not a `.pbix` or `.pbit` file.
+
+**Option B: Rebuild manually from CSV.** The steps below are a fallback and reference for Windows Power BI Desktop. The [browser dashboard](https://ashrafsharif953.github.io/olist-late-delivery-analysis/) remains available separately.
 
 ## Model and source
 
