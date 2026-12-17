@@ -138,27 +138,23 @@ Audit São Paulo-to-Rio de Janeiro handoff and carrier scans in a recent cohort 
 
 </details>
 
-## Screenshots
+## See it live
 
-Power BI Desktop captures of the six report pages. The image files are not in the repository yet: each row is the exact path the capture belongs at, so the files can be added without editing this page. What to capture, in which filter state, and what to keep out of the frame: [POWERBI_SCREENSHOTS_TODO.txt](POWERBI_SCREENSHOTS_TODO.txt).
+The browser dashboard is the report itself, not a picture of it: [Delivery reliability explorer](https://ashrafsharif953.github.io/olist-late-delivery-analysis/). It filters 3,847 monthly-route cells by purchase month, seller state and customer state, and carries the cause split, the promise-versus-transit comparison and the review-timing panel. The [3:03 walkthrough](https://ashrafsharif953.github.io/olist-late-delivery-analysis/demo.html) has captions and a [transcript](docs/DEMO_TRANSCRIPT.md).
 
-| Page | File |
-|---|---|
-| 1 · Executive Overview | `powerbi/v2/screenshots/01-executive-overview.png` |
-| 2 · Geographic Analysis | `powerbi/v2/screenshots/02-geographic-analysis.png` |
-| 3 · Time Analysis | `powerbi/v2/screenshots/03-time-analysis.png` |
-| 4 · Route Performance | `powerbi/v2/screenshots/04-route-performance.png` |
-| 5 · Insights & Recommendations | `powerbi/v2/screenshots/05-insights-recommendations.png` |
-| 6 · Order Detail (drillthrough) | `powerbi/v2/screenshots/06-order-detail.png` |
+The native Power BI project is a PBIP source bundle. Power BI Desktop opens it directly; a browser cannot open a PBIP file, so the dashboard is the version anyone can view without installing anything.
 
-<!-- When the six PNGs exist, replace the table above with these embeds:
-![Executive Overview](powerbi/v2/screenshots/01-executive-overview.png)
-![Geographic Analysis](powerbi/v2/screenshots/02-geographic-analysis.png)
-![Time Analysis](powerbi/v2/screenshots/03-time-analysis.png)
-![Route Performance](powerbi/v2/screenshots/04-route-performance.png)
-![Insights and Recommendations](powerbi/v2/screenshots/05-insights-recommendations.png)
-![Order Detail drillthrough](powerbi/v2/screenshots/06-order-detail.png)
--->
+## Run the Power BI report yourself
+
+Power BI Desktop is free for Windows, and this takes about ten minutes.
+
+1. Install [Power BI Desktop](https://learn.microsoft.com/en-us/power-bi/fundamentals/desktop-get-the-desktop) from the Microsoft Store or the direct download. Use the current build, not the Report Server edition.
+2. Download [Olist_Delivery_Intelligence_v2_PBIP.zip](powerbi/v2/Olist_Delivery_Intelligence_v2_PBIP.zip), use Extract All to a short path such as `C:\OlistPBIP`, and open `Olist_Delivery_Intelligence_v2.pbip`. Keep the `.Report` and `.SemanticModel` folders beside it, with their names unchanged.
+3. Give the model data. Either build the order CSV from the pinned Kaggle files with `python -m src.build_powerbi_data --data raw --out raw/olist_powerbi_orders.csv`, or point it at any CSV carrying the nine columns in the [data dictionary](powerbi/v2/DATA_DICTIONARY.md). Then set `pOrdersCsvPath` under Transform data → Manage Parameters and refresh. The ZIP contains model source only, no order rows.
+4. Check the numbers: 96,203 delivered, 6,531 late, 6.8% with no filters; seller SP with customer RJ gives 8,111 delivered and 1,152 late. On Route Performance, right-click the SP → RJ row, Drill through, Order Detail, then Back.
+5. Optional, if you have a Power BI account: File → Publish → Publish to Power BI puts the report in your own workspace.
+
+The per-page checklist with expected values is in the [v2 guide](powerbi/v2/README.md#windows-acceptance-checklist).
 
 ## Appendix: cost scenarios
 
