@@ -1,0 +1,10 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+
+ref table 'Monthly Routes'
+ref table 'Purchase Month'
+ref table 'Seller State'
+ref table 'Customer State'
+ref table 'Review Sensitivity'
