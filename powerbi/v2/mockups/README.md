@@ -26,6 +26,12 @@ Monthly and prior-month comparisons on a purchase-date axis.
 
 Assigned route volume, late rate and share of late deliveries.
 
+## Delay Causes
+
+![Illustrative mockup of the Delay Causes page: stage cards, a stacked bar of late orders by stage and a route split table](06-delay-causes.png)
+
+Seller handoff versus transit, per route, with the attribution rule stated on the page.
+
 ## Insights & Recommendations
 
 ![Illustrative mockup of the Insights and Recommendations page: fixed-mix low-rating gap and three proposed actions](05-insights-recommendations.png)
