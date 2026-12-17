@@ -1,0 +1,7 @@
+parameter,low,mid,high,basis
+Proactive contact cost per late order (BRL),0.75,1.50,3.00,Illustrative assumption: one email or SMS per contacted late order.
+Share of late orders contacted (share),0.50,0.75,1.00,Illustrative assumption: how many late customers get a proactive message.
+Share of late orders needing a resend or partial refund (share),0.01,0.03,0.06,Illustrative assumption: share of late orders that need a make-good.
+Resend or make-good cost per case (BRL),25,35,45,"Illustrative assumption: replacement freight, refund or voucher."
+Incremental churn among late customers (share),0.02,0.05,0.09,Illustrative assumption: extra customers lost that would have returned.
+Lost contribution per churned customer (BRL),40,60,80,Illustrative assumption: future margin lost per churned customer.
