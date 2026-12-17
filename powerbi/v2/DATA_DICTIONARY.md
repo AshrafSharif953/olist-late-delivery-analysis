@@ -15,6 +15,10 @@ The public project stores model definitions and grouped reference data. `Fact Or
 | `Delivery Days` | Whole number | Delivery calendar date minus purchase calendar date. Zero is possible; negative values are invalid. Not hours in transit. Required. |
 | `Days vs Estimate` | Whole number | Delivery calendar date minus estimated date. Negative = early; zero = due date; positive = late. Required. |
 | `Review Score` | Whole number, nullable | Latest selected answer's 1–5 score. Blank means no selected review. No review text is included; blank is not a zero. |
+| `Carrier Date` | Date, nullable | Calendar day of the recorded carrier handoff (`order_delivered_carrier_date`). Hidden in the report. One order-level timestamp, not per item or per scan. Blank in 1 order, which is labelled `Unknown` below. |
+| `Shipping Limit Date` | Date | Calendar day of the earliest item shipping deadline (`shipping_limit_date`) in the order. Hidden. A per-item deadline collapsed to the strictest order-level value; 333 orders have items with different deadlines. |
+| `Handoff Delay Days` | Whole number, nullable | `Carrier Date − Shipping Limit Date` in calendar days. Negative = handed off early; 0 = on the deadline day; positive = late. Blank when the carrier date is missing. Visible for tooltips only. |
+| `Delay Cause` | Text, hidden | Stage attribution: `On time`, `Transit only`, `Seller handoff only`, `Both` or `Unknown`. Derived with the rule in [methodology](METHODOLOGY.md#cause-attribution); the labels can overlap by design, and this is not a causal claim. |
 
 ## Purchase Date | one calendar day
 
@@ -52,4 +56,4 @@ The public project stores model definitions and grouped reference data. `Fact Or
 | `Cells` | Whole number | Hidden number of overlapping delivery-day × purchase-quarter strata retained; 66 for these two rows. |
 | `Display Order` | Whole number | Hidden sort key (1 or 2) for `Timing`. |
 
-`pOrdersCsvPath` is the Power Query text parameter for the local fact CSV, not a model column. Dimensions filter `Fact Orders` one-way via their primary keys. There is no relationship from `Review Sensitivity`. See [cohort and calculations](METHODOLOGY.md).
+`pOrdersCsvPath` is the Power Query text parameter for the local fact CSV, not a model column. The cost sensitivity table is a separate published output (`cost_sensitivity.csv` and `cost_assumptions.csv`) and is deliberately **not** a model table: every input in it is a stated illustrative assumption, not an Olist figure. Dimensions filter `Fact Orders` one-way via their primary keys. There is no relationship from `Review Sensitivity`. See [cohort and calculations](METHODOLOGY.md).

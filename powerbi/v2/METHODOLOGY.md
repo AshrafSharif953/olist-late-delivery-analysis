@@ -15,6 +15,20 @@ Resolve item-to-seller states before joining to the order grain. When all seller
 - **Time alignment** uses purchase date. The matched period cards hold Jan–Aug 2017 and Jan–Aug 2018 fixed, so the date slicer intentionally does not change those cards; route filters still matter. A monthly comparison uses the prior calendar month only when the current context is a single month with a comparator.
 - **Review timing** compares late versus on-time 1–2 star shares on overlapping exact delivery-day × purchase-quarter cells. Both fixed-mix estimates use the same 66 post-delivery-support cells and weights. Filtering only answers at or after recorded delivery selects a different sample. This panel is fixed and does not respond to route, date or status filters.
 
+## Cause attribution
+
+Late orders are split by the stage that missed its own deadline, using `order_delivered_carrier_date` from the orders table and `shipping_limit_date` from the order items table.
+
+1. **Order-level deadline.** Take the earliest item shipping deadline in the order. 333 of 96,203 orders have items with different deadlines; using the latest deadline instead leaves the seller-attributable count unchanged at 1,457 in this snapshot.
+2. **Calendar-day comparison.** A handoff is late when the carrier date's calendar day is after the deadline's calendar day. The report uses calendar days throughout so the rule matches the delivery metric.
+3. **Labels.** `On time` = delivered on or before the estimated day. `Transit only` = late with a compliant handoff. `Seller handoff only` = late, handoff after the deadline, and the recorded transit still fit the window the deadline left (`estimated − deadline`). `Both` = late, handoff after the deadline, and transit also exceeded that window. `Unknown` = no carrier date.
+4. **Overlap.** The seller and transit labels overlap in the `Both` case, so 22.3% seller-attributable and 87.4% transit-attributable do not add to 100%.
+5. **What the labels mean.** This is a counterfactual reading of recorded timestamps, not a causal model. A missed handoff that the estimate's slack absorbed is not counted as late. Carrier time, warehouse time and seller packing time are not separable in this source.
+
+## Cost sensitivity
+
+`cost_sensitivity.csv` applies six declared inputs to four observed late populations under low, mid and high cases. Every input is an **illustrative assumption**, never an Olist figure: contact cost per late order (R$0.75 / 1.50 / 3.00), share contacted (50% / 75% / 100%), make-good share (1% / 3% / 6%), make-good cost (R$25 / 35 / 45), incremental churn (2% / 5% / 9%) and lost contribution per churned customer (R$40 / 60 / 80). The model reports cost exposure only. It does not estimate savings, avoided cost, return on investment or the effect of any intervention, and the mid case is not a forecast.
+
 ## Quality checks and scope
 
 Run `python -m src.powerbi_quality --fact raw/olist_powerbi_orders.csv`. The validator checks required cells, duplicate/synthetic order keys, date parsing and order, expected state keys, score bounds, flags and day-count formulas. It writes aggregate QC only. On the pinned extract, zero critical exceptions remained. Review score is blank in 643 orders; 507 origins are unassigned. Delivery duration beyond 90 days is flagged, not deleted: 77 records; maximum 210 days. More than 30 days after estimate: 344 records. Thresholds are review flags, not assumptions that long deliveries are impossible. See [quality results](quality_report.json).
