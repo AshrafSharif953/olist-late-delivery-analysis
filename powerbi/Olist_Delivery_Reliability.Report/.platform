@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Olist_Delivery_Reliability"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "79d45ade-de58-4339-85e6-cbb4ad57aee2"
+  }
+}
