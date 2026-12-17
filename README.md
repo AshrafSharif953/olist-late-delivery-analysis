@@ -2,11 +2,17 @@
 
 An independent data analysis case study using Olist's anonymized Brazilian e-commerce data. It is not commissioned by or affiliated with Olist. The analysis covers orders purchased January 2017 through August 2018; it does not describe Olist today.
 
+## How this differs from a typical Olist analysis
+
+- Most Olist write-ups stop at how late the orders were and which states or routes were slowest.
+- This one answers the cause question. The seller's shipping limit and the carrier handoff are two recorded deadlines, so each late order is charged to the stage that missed its own date instead of to "delivery" as a whole.
+- It tests the obvious explanation, that the promise is too tight, and the data reject it: 0.8% of late orders against 97.0% that moved slower than typical for their distance. It also splits the rating gap by when the customer answered, 22.9 points against 2.8, so the headline number is not read as the price of a late parcel.
+
 | Start here | Review or build |
 |---|---|
 | [Interactive browser dashboard](https://ashrafsharif953.github.io/olist-late-delivery-analysis/) · [3:03 demo](https://ashrafsharif953.github.io/olist-late-delivery-analysis/demo.html) | [Power BI 2.0 native project](powerbi/v2/README.md) · [Windows setup guide](POWERBI_GUIDE.md) |
 | [Executive brief PDF](powerbi/v2/EXECUTIVE_BRIEF.pdf) · [Full case report](Olist_Case_Study.pdf) | [Illustrative page designs](powerbi/v2/mockups/README.md) (not Desktop screenshots) |
-| [Why orders were late](powerbi/v2/METHODOLOGY.md#cause-attribution) · [Promise or slow transit](powerbi/v2/METHODOLOGY.md#transit-drivers) · [Cost scenarios](powerbi/v2/METHODOLOGY.md#cost-sensitivity) | [Business recommendations](BUSINESS_RECOMMENDATIONS.md) · [SQL documentation](SQL_DOCS.md) | [Data dictionary](powerbi/v2/DATA_DICTIONARY.md) · [Methodology](powerbi/v2/METHODOLOGY.md) · [DAX reference](powerbi/v2/DAX_REFERENCE.md) · [Limitations](powerbi/v2/LIMITATIONS.md) |
+| [Why orders were late](powerbi/v2/METHODOLOGY.md#cause-attribution) · [Promise or slow transit](powerbi/v2/METHODOLOGY.md#transit-drivers) | [Business recommendations](BUSINESS_RECOMMENDATIONS.md) · [SQL documentation](SQL_DOCS.md) | [Data dictionary](powerbi/v2/DATA_DICTIONARY.md) · [Methodology](powerbi/v2/METHODOLOGY.md) · [DAX reference](powerbi/v2/DAX_REFERENCE.md) · [Limitations](powerbi/v2/LIMITATIONS.md) |
 
 The walkthrough video uses a synthetic voice (AI generated), not the author's.
 
@@ -131,6 +137,34 @@ Audit São Paulo-to-Rio de Janeiro handoff and carrier scans in a recent cohort 
 ![Low-rating share and observations by delivery duration, split by deadline status](output/03_rating_by_speed.png)
 
 </details>
+
+## Screenshots
+
+Power BI Desktop captures of the six report pages. The image files are not in the repository yet: each row is the exact path the capture belongs at, so the files can be added without editing this page. What to capture, in which filter state, and what to keep out of the frame: [POWERBI_SCREENSHOTS_TODO.txt](POWERBI_SCREENSHOTS_TODO.txt).
+
+| Page | File |
+|---|---|
+| 1 · Executive Overview | `powerbi/v2/screenshots/01-executive-overview.png` |
+| 2 · Geographic Analysis | `powerbi/v2/screenshots/02-geographic-analysis.png` |
+| 3 · Time Analysis | `powerbi/v2/screenshots/03-time-analysis.png` |
+| 4 · Route Performance | `powerbi/v2/screenshots/04-route-performance.png` |
+| 5 · Insights & Recommendations | `powerbi/v2/screenshots/05-insights-recommendations.png` |
+| 6 · Order Detail (drillthrough) | `powerbi/v2/screenshots/06-order-detail.png` |
+
+<!-- When the six PNGs exist, replace the table above with these embeds:
+![Executive Overview](powerbi/v2/screenshots/01-executive-overview.png)
+![Geographic Analysis](powerbi/v2/screenshots/02-geographic-analysis.png)
+![Time Analysis](powerbi/v2/screenshots/03-time-analysis.png)
+![Route Performance](powerbi/v2/screenshots/04-route-performance.png)
+![Insights and Recommendations](powerbi/v2/screenshots/05-insights-recommendations.png)
+![Order Detail drillthrough](powerbi/v2/screenshots/06-order-detail.png)
+-->
+
+## Appendix: cost scenarios
+
+The cost scenarios sit in an appendix because they are a framing tool, not an estimate. No input in them comes from Olist. They show which numbers a company would need in order to say what late orders cost it, which of those numbers its own systems already hold, and which of the three cost terms decides the answer. Exposure only, never savings or return on investment.
+
+Assumptions, the reason for each value, and the data that would replace it: [COST_SCENARIOS.md](COST_SCENARIOS.md).
 
 ## Attribution and data license
 

@@ -38,7 +38,7 @@ The generator checks the manifest and order-grain totals. It emits synthetic key
 
 A late order is split by the stage that missed its own deadline. **22.3%** of late orders involve a carrier handoff after the earliest item shipping deadline and **87.4%** involve transit beyond the window that deadline left; the two labels overlap. On Sao Paulo to Rio de Janeiro the seller share is 15.4%. The rule is in [methodology](METHODOLOGY.md#cause-attribution) and the outputs are `delay_causes.csv` and `handoff_lateness.csv`.
 
-`cost_sensitivity.csv` applies declared low, mid and high assumptions to the observed late counts: a mid case of R$ 33,827 across all 6,531 late orders. Every input is an illustrative assumption, not an Olist figure, and the model reports exposure only, never savings or ROI. See [limitations](LIMITATIONS.md).
+`cost_sensitivity.csv` applies declared low, mid and high assumptions to the observed late counts: a mid case of R$ 33,827 across all 6,531 late orders. This is a framing tool rather than an estimate: every input is an illustrative assumption, not an Olist figure, and the model reports exposure only, never savings or ROI. The reason for each value and the real data that would replace it are in the [cost scenario appendix](../../COST_SCENARIOS.md). See [limitations](LIMITATIONS.md).
 
 ### Promise or slow transit?
 

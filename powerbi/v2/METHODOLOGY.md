@@ -27,7 +27,11 @@ Late orders are split by the stage that missed its own deadline, using `order_de
 
 ## Cost sensitivity
 
+This is an appendix calculation, kept out of the findings because it is a framing tool rather than a result. It exists to show which inputs a company would need before anyone can say what late orders cost, and it is only useful once those inputs are replaced with the operator's own numbers.
+
 `cost_sensitivity.csv` applies six declared inputs to four observed late populations under low, mid and high cases. Every input is an **illustrative assumption**, never an Olist figure: contact cost per late order (R$0.75 / 1.50 / 3.00), share contacted (50% / 75% / 100%), make-good share (1% / 3% / 6%), make-good cost (R$25 / 35 / 45), incremental churn (2% / 5% / 9%) and lost contribution per churned customer (R$40 / 60 / 80). The model reports cost exposure only. It does not estimate savings, avoided cost, return on investment or the effect of any intervention, and the mid case is not a forecast.
+
+The reason for each value, the real data that would replace it, and which of the three terms dominates the total are in [the cost scenario appendix](../../COST_SCENARIOS.md).
 
 ## Transit drivers
 

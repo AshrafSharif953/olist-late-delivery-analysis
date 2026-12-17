@@ -1,0 +1,67 @@
+POWER BI SCREENSHOTS: WHAT TO CAPTURE AND WHERE IT GOES
+=======================================================
+
+Why: the repository currently shows only the illustrative layout mockups in
+powerbi/v2/mockups/. Those are designs, not evidence that the report opens and
+renders. Six real Power BI Desktop screenshots replace them as proof.
+
+Where they go
+-------------
+powerbi/v2/screenshots/  with exactly these file names:
+
+  01-executive-overview.png
+  02-geographic-analysis.png
+  03-time-analysis.png
+  04-route-performance.png
+  05-insights-recommendations.png
+  06-order-detail.png
+
+The README section "Screenshots" already lists these paths. Once the files are
+in place, tell me and I will switch the section from a path table to embedded
+images. No file in the README has to change its name or position.
+
+How to prepare
+--------------
+1. Windows machine with current Power BI Desktop. Open
+   powerbi/Olist_Delivery_Intelligence_v2.pbip, set pOrdersCsvPath to the local
+   order CSV, refresh, and confirm 96,203 delivered / 6,531 late / 6.8%.
+2. Set the report canvas or window to 1920 x 1080 so all six images match.
+   Capture the report area only, not the whole desktop, and not the Windows
+   taskbar.
+3. Keep the filters the same across pages unless a page says otherwise, so the
+   six images read as one report.
+4. Before saving, check that no screenshot shows:
+   - the Manage Parameters dialog or any local file path (it contains your
+     Windows user name),
+   - a browser tab, notification or other window,
+   - the report's own debug or tooltip panes.
+5. Save as PNG, aim for under 1 MB each.
+
+Which page and which state
+--------------------------
+1. Executive Overview, no filters. Cards should read 96,203 delivered,
+   6,531 late, 6.8%. This is the image that goes first.
+2. Geographic Analysis, no filters. Bars need at least 250 delivered orders in
+   the selection, so do not add a filter that empties the map.
+3. Time Analysis, no filters, so the March 2018 purchase cohort spike is
+   visible against the other months.
+4. Route Performance, no filters, ranked by late count, so São Paulo to Rio de
+   Janeiro appears near the top with 1,152 late of 8,111.
+5. Insights & Recommendations, no filters. This page carries the limits text, so
+   it should be readable at the captured size.
+6. Order Detail, the hidden drillthrough page. Get there from Route
+   Performance: right-click the SP to RJ row, Drill through, Order Detail.
+   Capture with the route context retained, and check that the Back button is
+   visible, since that is the interaction the README claims.
+
+Optional, only if it works on your machine
+------------------------------------------
+A seventh image showing the drillthrough right-click menu itself, saved as
+07-drillthrough-menu.png. Skip it if the menu closes when you try to capture.
+
+What this unlocks
+-----------------
+The README currently says the native project has not been opened in Power BI
+Desktop. Once these six images exist, that caveat becomes "tested on Windows
+<date>, <Power BI Desktop version>", which is the strongest single upgrade to
+the project's credibility.
