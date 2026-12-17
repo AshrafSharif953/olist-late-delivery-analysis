@@ -1,0 +1,60 @@
+/// Disconnected fixed historical estimate; route and month slicers do not filter this table.
+table 'Review Sensitivity'
+	lineageTag: 3871e190-d9f8-44af-b8b3-8f35a8d84396
+
+	/// Late minus on-time low-rating rate in percentage points; descriptive only.
+	measure 'Fixed-mix Gap (pp)' = SELECTEDVALUE('Review Sensitivity'[Gap pp])
+		formatString: 0.0
+		lineageTag: c8cfc3e3-8c5a-403b-a940-ca31c667d4cc
+
+	/// Reviews retained in the timing comparison.
+	measure 'Review Sample Size' = SELECTEDVALUE('Review Sensitivity'[Review Count])
+		formatString: #,0
+		lineageTag: 62c8585a-03e4-43f3-9a6c-7701e1d2098d
+
+	column Timing
+		dataType: string
+		lineageTag: 96d0e9c9-f8bb-47d4-a357-61992ea3fe9f
+		summarizeBy: none
+		sourceColumn: Timing
+		sortByColumn: 'Display Order'
+
+	column 'Display Order'
+		dataType: int64
+		isHidden
+		lineageTag: 0e28cd5f-caef-4ebf-a4cd-7ee54957bcef
+		summarizeBy: none
+		sourceColumn: Display Order
+
+	column 'Gap pp'
+		dataType: double
+		isHidden
+		formatString: 0.0
+		lineageTag: 792a2ea1-44aa-4d93-a280-0fc1c79bf94f
+		summarizeBy: none
+		sourceColumn: Gap pp
+
+	column 'Review Count'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 99f9f38a-ae30-418a-9aef-cb6a25fccf77
+		summarizeBy: none
+		sourceColumn: Review Count
+
+	column Cells
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: ec1a6706-57a9-4e38-a08f-343201fa9eb4
+		summarizeBy: none
+		sourceColumn: Cells
+
+	partition 'Review Sensitivity' = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("FcpBCoAgEADAryyeF2nX0Dz2DvEgZCGYgUrR77M5j3NizRlCaU+s0NOZytEEMkurlEEm0oRaI3kcs8NVIex91C3mdMf6jisXRTOS5cn8lb3/AA==", BinaryEncoding.Base64), Compression.Deflate)), {"Timing", "Gap pp", "Review Count", "Cells", "Display Order"})
+				  , Typed = Table.TransformColumnTypes(Source, {{"Timing", type text}, {"Gap pp", type number}, {"Review Count", Int64.Type}, {"Cells", Int64.Type}, {"Display Order", Int64.Type}}, "en-US")
+				in
+				    Typed
