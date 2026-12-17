@@ -14,6 +14,8 @@ The walkthrough video uses a synthetic voice (AI generated), not the author's.
 
 **Business question:** Where should a marketplace operations team start auditing late deliveries, and how sensitive is the relationship between late arrival and low reviews to when customers answered?
 
+**Main finding:** The promise is generally not too short. Across six distance bands, the median actual-minus-promise gap was 9 to 14 days early. Of 6,531 late deliveries, 0.8% were classified as a too-tight promise and 97.0% as slower-than-typical transit for their distance. The median late delivery missed its promise by 7 days; the 90th percentile missed by 22 days. In the Black Friday period, the late rate was 16.6% versus a 6.3% baseline. Median actual delivery rose from 10 to 14 days while the median promise changed from 24 to 23 days. This is a capacity-stress signal, not proof of cause. These are historical results, not current Olist performance.
+
 ![Late minus on-time low-rating rates. The gap on a fixed mix of timing cells is 22.9 percentage points with all answers and 2.8 using only answers at or after recorded delivery. The wider comparisons are 28.1 holding exact delivery days and quarter comparable and 53.2 unadjusted.](output/04_review_timing_sensitivity.png)
 
 **Workflow:** Five fingerprinted source CSVs → validated keys, dates and joins → one-order Python cohort → SQLite KPI checks → timing and route diagnostics → operations recommendations.
@@ -22,6 +24,8 @@ The walkthrough video uses a synthetic voice (AI generated), not the author's.
 
 | Finding | Result | Why it matters |
 |---|---|---|
+| Promise versus transit | Across six distance bands, the median actual-minus-promise gap was 9 to 14 days early. Of 6,531 late deliveries, 0.8% were classified as a too-tight promise and 97.0% as slow transit. The median miss was 7 days; the 90th percentile was 22 days. | The main issue is the long transit tail, not a generally short promise. Audit late deliveries before tightening estimates. |
+| Black Friday capacity stress | The late rate was 16.6% versus a 6.3% baseline. Median actual delivery was 14 versus 10 days, while median promised time was 23 versus 24 days. | A sharp capacity-stress signal in this historical period, not proof that capacity caused the change. |
 | Delivered-order reliability | 6,531 of 96,203 deliveries (6.8%) arrived after the estimated calendar date. March 2018's purchase cohort was 1,328/7,003 late (19.0%). | An overall average hides order-month variation. These are purchase cohorts, not delivery-month counts. |
 | Route triage | São Paulo → São Paulo: 1,427/30,586 late (4.7%); São Paulo → Rio de Janeiro: 1,152/8,111 (14.2%). | The first route has the highest count, the second is a candidate for audit on both count and rate. Pick the KPI before ranking corridors. |
 | Ratings depend on timing | Raw low ratings were 62.4% late vs 9.2% on time. Holding the same 66 speed-by-quarter cells and weights fixed: +22.9 pp using all answer timings vs +2.8 pp restricting to answers at or after recorded delivery. | Do not combine pre-delivery and post-delivery feedback into a single customer satisfaction KPI without showing both. |
