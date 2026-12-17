@@ -1,0 +1,40 @@
+# Olist Delivery Intelligence 2.0 | Native Power BI Project
+
+**Built against Microsoft's official PBIP, enhanced PBIR and TMDL schemas. It has not been opened in Power BI Desktop and needs testing on Windows.** This is native project source, not a `.pbix` or `.pbit` export. The [original aggregate edition](../README.md) is preserved separately; the browser dashboard is unchanged.
+
+## Open it on Windows
+
+1. Download the [complete project ZIP](Olist_Delivery_Intelligence_v2_PBIP.zip). Use **Extract All**. Keep the `.pbip`, `.Report` and `.SemanticModel` siblings intact. Stay on a short local Windows path and use current [Power BI Desktop](https://learn.microsoft.com/en-us/power-bi/fundamentals/desktop-get-the-desktop), not the Report Server edition.
+2. The public ZIP contains no order-level CSV. Use the separate data file supplied privately, if available, or generate `olist_powerbi_orders.csv` locally with the commands below. Do not commit this CSV to a public repository.
+3. Open `Olist_Delivery_Intelligence_v2.pbip`. If the starter CSV is not at `C:\OlistPBIP\olist_powerbi_orders.csv`, use **Transform data → Manage Parameters**, set `pOrdersCsvPath` to the full path of your CSV, and close/apply. If a refresh prompt appears first, set the path before retrying. Choose the local file path only; this report does not require a service account or web data credentials.
+4. Refresh. Default results should be **96,203 delivered**, **6,531 late**, **6.8%**. With seller SP and customer RJ for all months, expect **8,111 delivered**, **1,152 late**, **14.2%**. Jan–Aug comparison uses matching calendar coverage: 769/21,997 (3.5%) in 2017 vs 4,078/52,777 (7.7%) in 2018, +4.2 percentage points. Those three matched-period cards intentionally ignore the date slicer.
+5. On **Route Performance**, right-click an SP → RJ route row or bar and select **Drill through → Order Detail**. Confirm the context and try Back. The table shows calendar dates, timing status and selected review score for synthetic order keys. Drillthrough and rendering are designed into the files, but have not been run in Windows.
+6. Once tested in Desktop, **Save As** `.pbix` for a single report file. [File → Export → Power BI template](https://learn.microsoft.com/en-us/power-bi/create-reports/desktop-templates) makes a genuine `.pbit`; it will still require access to an order CSV when refreshed.
+
+### Generate the order CSV instead
+
+From a clone of the repository with Python 3.10, place the five original pinned Olist CSVs in `raw/` as in the [repository instructions](../../README.md#reproduce). Run:
+
+```sh
+python -m pip install -r requirements.txt
+python -m src.build_powerbi_data --data raw --out raw/olist_powerbi_orders.csv
+```
+
+The generator checks the manifest and order-grain totals. It emits synthetic keys and does not copy original order, customer or seller IDs, free-text reviews, names, street addresses or city-level detail. It writes local rows with dates, route, delivered status, calendar-day metrics and the selected star rating. No order rows are embedded in the public TMDL or in the public source ZIP.
+
+## What's in the report
+
+| Page | What it answers |
+|---|---|
+| Executive Overview | What are delivered volume, late count and late rate? How do matched Jan–Aug periods compare? |
+| Geographic Analysis | Which seller or customer states show high observed late rates? Bars require at least 250 delivered orders in the selection. |
+| Time Analysis | How did monthly reliability move, and how did it compare to the previous purchase month? |
+| Route Performance | Which assigned routes rank by late count, rate and contribution? Right-click a route for order drillthrough. |
+| Insights & Recommendations | Which audit and feedback actions do the numbers support, and what do the historical data not establish? |
+| Order Detail (hidden navigation target) | Which individual synthetic order records are in the selected route and filter context? |
+
+The star schema has **Fact Orders** at one row per eligible delivered order; active many-to-one relationships to **Purchase Date**, **Route** and **Delivery Status**; and a disconnected **Review Sensitivity** table for the fixed 66-cell diagnostic. Fact dates use purchase date for the active calendar, not delivery date. Unassigned origins stay in full-cohort KPIs and are excluded from assigned route measures. The report has 19 DAX measures. The v1 aggregate model is preserved separately rather than duplicating it inside v2.
+
+**Checked:** Microsoft's Power BI report-authoring CLI validates the packaged PBIP/PBIR with 0 errors/0 warnings; Microsoft Analysis Services TOM round-trips the TMDL; all five M partitions and the file parameter parse with Microsoft's Power Query parser. The extracted fact file reconciles to 96,203 rows and the published results. **Not checked in Desktop:** actual CSV refresh, DAX execution, slicer rendering, chart placement, and the Drill through menu and Back button. Newer Power BI versions may upgrade the theme or PBIR schema on save. The CSV path, card/grid sizing, chart formatting or drillthrough action may need small adjustments in Desktop.
+
+Source: [Olist Brazilian E-Commerce Public Dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), CC BY-NC-SA 4.0. See [data license and credit](../../LICENSE.md). January 2017 through August 2018 historical delivered orders; independent portfolio work, not present-day Olist performance. [Microsoft PBIP reference](https://learn.microsoft.com/en-us/power-bi/developer/projects/projects-overview) · [Drillthrough reference](https://learn.microsoft.com/en-us/power-bi/create-reports/desktop-drillthrough).
