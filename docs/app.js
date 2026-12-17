@@ -19,7 +19,8 @@ function roll(rows,key){
 }
 async function init(){
   const resp=await fetch('data.json'); if(!resp.ok)throw new Error(`Cannot load aggregate data (${resp.status})`);
-  const {rows,review}=await resp.json();
+  const {rows,review,cost,handoff,causes,cost_assumptions}=await resp.json();
+  const money=new Intl.NumberFormat('en-US',{style:'currency',currency:'BRL',maximumFractionDigits:0});
   if(!Array.isArray(rows)||!rows.length)throw new Error('No dashboard data was returned');
   const months=[...new Set(rows.map(r=>r[0]))].sort();
   const codes=i=>[...new Set(rows.map(r=>r[i]))].sort();
@@ -48,12 +49,46 @@ async function init(){
     const ranked=eligible.slice(0,12);
     $('route-status').textContent=ranked.length?`Showing ${ranked.length} of ${eligible.length} eligible routes. Share denominator: ${fmt.format(totalLate)} assigned late deliveries before the minimum-volume cut.`:'No assigned routes meet this selection and minimum volume.';
     table('routes-table',ranked.map(d=>[d.key,fmt.format(d.orders),fmt.format(d.late),pct(d.late,d.orders),pct(d.late,totalLate)]),5);
+    causesView(chosen);
     const bars=ranked.slice(0,8).reverse();
     if(plot) Plotly.react('route-chart',[{x:bars.map(key),y:bars.map(d=>d.key),orientation:'h',type:'bar',marker:{color:teal},customdata:bars.map(d=>[d.orders,d.late,pct(d.late,d.orders)]),hovertemplate:'%{y}<br>Delivered: %{customdata[0]:,}<br>Late: %{customdata[1]:,} (%{customdata[2]})<extra></extra>'}],{...theme,height:305,margin:{l:75,r:12,t:8,b:49},xaxis:{title:{text:metric==='rate'?'Late rate':metric==='orders'?'Delivered orders':'Late deliveries'},tickformat:metric==='rate'?'.0%':',d',gridcolor:'#eae9ea',rangemode:'tozero'},yaxis:{automargin:true}},cfg);
+  }
+  function causesView(chosen){
+    const late=chosen.reduce((s,r)=>s+r[4],0);
+    const transit=chosen.reduce((s,r)=>s+r[5],0), seller=chosen.reduce((s,r)=>s+r[6],0);
+    const both=chosen.reduce((s,r)=>s+r[7],0), unknown=chosen.reduce((s,r)=>s+r[8],0);
+    $('cause-status').textContent=`${fmt.format(late)} late orders in this selection: ${pct(transit+both,late)} involve transit beyond the window left by an on-time handoff and ${pct(seller+both,late)} involve a missed seller handoff deadline.`+
+      (unknown?` ${fmt.format(unknown)} late order has no recorded carrier handoff.`:'');
+    const groups=new Map();
+    for(const r of chosen){
+      if(r[1]==='Unassigned')continue;
+      const k=`${r[1]} → ${r[2]}`;const d=groups.get(k)||{key:k,late:0,transit:0,seller:0,both:0};
+      d.late+=r[4];d.transit+=r[5];d.seller+=r[6];d.both+=r[7];groups.set(k,d);
+    }
+    const ranked=[...groups.values()].sort((a,b)=>b.late-a.late||a.key.localeCompare(b.key)).slice(0,10);
+    table('cause-table',ranked.map(d=>[d.key,fmt.format(d.late),fmt.format(d.transit),fmt.format(d.seller),fmt.format(d.both),
+      pct(d.seller+d.both,d.late),pct(d.transit+d.both,d.late)]),7);
+    if(plot){
+      const bars=[...ranked].reverse();
+      const trace=(label,key,color)=>({name:label,x:bars.map(d=>d[key]),y:bars.map(d=>d.key),orientation:'h',type:'bar',marker:{color},hovertemplate:`${label}<br>%{y}<br>%{x:,} late orders<extra></extra>`});
+      Plotly.react('cause-chart',[trace('Transit only','transit','#34796b'),trace('Both','both','#778987'),trace('Seller handoff only','seller','#c9a227')],
+        {...theme,height:320,barmode:'stack',margin:{l:75,r:12,t:8,b:49},xaxis:{title:{text:'Late orders'},gridcolor:'#eae9ea',rangemode:'tozero'},yaxis:{automargin:true},legend:{orientation:'h',y:-0.18}},cfg);
+    }
   }
   for(const id of ['start','end','origin','dest','sort','min'])$(id).addEventListener('change',render);
   $('reset').addEventListener('click',()=>{defaultFilters();render();});
   render();
+  if(handoff){ table('handoff-table',handoff.map(h=>[h.band,fmt.format(h.orders),fmt.format(h.late),pct(h.rate,1)]),4); }
+  if(cost){
+    const wanted=['All late orders','Sao Paulo to Rio de Janeiro late orders'];
+    const rowsCost=wanted.map(label=>{
+      const set=cost.filter(c=>c.population===label); if(!set.length)return null;
+      const pick=s=>set.find(c=>c.scenario===s);
+      return [label,fmt.format(pick('mid').late_orders),money.format(pick('low').total),money.format(pick('mid').total),money.format(pick('high').total),money.format(pick('mid').per_late_order)];
+    }).filter(Boolean);
+    table('cost-table',rowsCost,6);
+  }
+  if(cost_assumptions){ table('assumption-table',cost_assumptions.map(a=>[a.parameter,a.low,a.mid,a.high,a.basis]),5); }
   $('review-summary').textContent=review.map(x=>`${x.label}: ${x.gap.toFixed(1)} percentage points, ${fmt.format(x.n)} reviews`).join(' · ')+`. Same ${review[0].cells} comparison cells.`;
   if(plot) Plotly.newPlot('review',[{x:review.map(x=>x.gap),y:review.map(x=>x.label),customdata:review.map(x=>x.n),type:'bar',orientation:'h',marker:{color:['#778987',teal]},hovertemplate:'%{y}<br>%{x:.1f} percentage points<br>%{customdata:,} reviews<extra></extra>'}],{...theme,height:230,margin:{l:140,r:10,t:10,b:51},yaxis:{automargin:true,autorange:'reversed'},xaxis:{title:{text:'Gap (percentage points)'},rangemode:'tozero',gridcolor:'#eae9ea'}},cfg);
 }
