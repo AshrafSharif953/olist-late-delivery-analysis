@@ -1,0 +1,28 @@
+/// Month when the order was purchased, not the delivery month.
+table 'Purchase Month'
+	lineageTag: 0197f1ed-94cc-4b1b-b7ac-66838e7d32af
+
+	column 'Month Start'
+		dataType: dateTime
+		isKey
+		formatString: MMM yyyy
+		lineageTag: 09699597-583e-4a70-8652-732f142487e8
+		summarizeBy: none
+		sourceColumn: Month Start
+
+	column month
+		dataType: string
+		lineageTag: 3ba59dfd-4d80-40b5-9eef-51b733585b5f
+		summarizeBy: none
+		sourceColumn: month
+		sortByColumn: 'Month Start'
+
+	partition 'Purchase Month' = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("Tc7BCYAwFMDQXXpW+L9aG2cp3X8NQbDm9m7JGKVG9j2yzO1zlQ/5lJt8yV1Gvn9nyOrm6qIf9IN+0A/6QT/oh/dnPg==", BinaryEncoding.Base64), Compression.Deflate)), {"month"})
+				  , Typed = Table.TransformColumnTypes(Source, {{"month", type text}}, "en-US")
+				  , AddedMonthStart = Table.AddColumn(Typed, "Month Start", each Date.FromText([month] & "-01", [Format="yyyy-MM-dd", Culture="en-US"]), type date)
+				in
+				    AddedMonthStart
