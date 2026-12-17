@@ -1,0 +1,17 @@
+Title
+Late Deliveries, Before and After Arrival | Olist Data Analysis
+
+Description
+An independent portfolio case study of 96,203 delivered orders from Olist's public e-commerce data. I compared route-level late delivery rates and checked whether the low-rating gap still held when customers answered after delivery. On the same delivery-speed and purchase-quarter mix, the gap went from 22.9 to 2.8 percentage points. That change describes the selected reviews, not the effect of being late.
+
+Skills
+Data Analysis · Python · SQL · Data Visualization · Data Cleaning
+
+Project link
+Use the URL of this GitHub repository. The source link below is for attribution, not the project link.
+
+Media
+Use Olist_Case_Study.pdf for the full report (or 04_review_timing_sensitivity.png as a preview).
+
+Source
+Olist's Brazilian E-Commerce Public Dataset: https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce (CC BY-NC-SA 4.0).
