@@ -1,0 +1,7 @@
+late,before_delivery,after_due_day,n,low,rate
+False,False,False,83114,7510,0.09035782178694324
+False,False,True,5891,707,0.12001358003734511
+False,True,False,177,30,0.1694915254237288
+True,False,True,1907,371,0.1945464079706345
+True,True,False,44,12,0.2727272727272727
+True,True,True,4427,3598,0.8127400045177321

@@ -1,0 +1,43 @@
+{
+  "raw_rows": {
+    "orders": 99441,
+    "customers": 99441,
+    "order_items": 112650,
+    "sellers": 3095,
+    "order_reviews": 99224
+  },
+  "source_orders_multiple_reviews": 547,
+  "source_review_rows_sharing_order_and_answer_time": 0,
+  "chosen_review_dropped_rows": 551,
+  "order_without_item": 0,
+  "order_with_multiple_origin_states": 507,
+  "same_estimated_day": 1291,
+  "same_estimated_day_delivered_after_midnight": 1291,
+  "input_sha256": {
+    "orders": "8df58ef3d2d7e9944010f7beecd9b75367f5588ec6e3c91cec19ae3345ef9ecf",
+    "customers": "983a422239e1712ded753b3bf9ecf47dc73f144d306029dcfa99e70a226883d2",
+    "order_items": "0bc4d068c4fe38cbb01bd90e8746e3c613fe7b4baef75fab7b0e329701c3e279",
+    "sellers": "1f643d2b950373b85735e7794b20986f528d7a000432e7c6f9bcbb44d0846a0e",
+    "order_reviews": "012b61c7593e34f51fa614efdf802b9c7056ce6aae5307ddb93236e7cfc797d7"
+  },
+  "total_delivered": 96203,
+  "total_late": 6531,
+  "total_route_orders": 95696,
+  "total_route_late": 6528,
+  "reviews_before_delivery": 4648,
+  "reviews_before_delivery_on_time": 177,
+  "reviews_before_delivery_late": 4471,
+  "late_reviews_before_end_of_estimated_day": 44,
+  "late_pre_delivery_timing_comparison_overlap_cells": {
+    "1": 31,
+    "5": 0,
+    "10": 0
+  },
+  "review_coverage_on_time": 0.9945356410027656,
+  "review_coverage_late": 0.9765732659623335,
+  "median_transit_on_time": 10.0,
+  "median_transit_late": 31.0,
+  "max_transit_days": 210,
+  "top_5_route_share_of_late": 0.5370710784313726,
+  "top_5_route_share_of_volume": 0.5429694031098479
+}
