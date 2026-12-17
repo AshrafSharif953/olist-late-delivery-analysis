@@ -1,0 +1,168 @@
+{
+  "rows": 96203,
+  "missing_by_column": {
+    "Order Key": 0,
+    "Purchase Date": 0,
+    "Estimated Date": 0,
+    "Delivery Date": 0,
+    "Route Key": 0,
+    "Delivery Status": 0,
+    "Delivery Days": 0,
+    "Days vs Estimate": 0,
+    "Review Score": 643
+  },
+  "invalid": {
+    "blank_required_cells": 0,
+    "bad_synthetic_order_keys": 0,
+    "duplicate_order_key_rows": 0,
+    "impossible_or_non_iso_required_dates": 0,
+    "purchase_outside_window": 0,
+    "estimate_before_purchase": 0,
+    "delivery_before_purchase": 0,
+    "unknown_route_keys": 0,
+    "unknown_delivery_statuses": 0,
+    "delivery_status_mismatches": 0,
+    "delivery_days_mismatches": 0,
+    "days_vs_estimate_mismatches": 0,
+    "review_scores_outside_allowed_values": 0
+  },
+  "review_and_outlier_flags": {
+    "delivery_over_90_days_retained": 77,
+    "more_than_30_days_past_estimate_retained": 344,
+    "max_calendar_delivery_days": 210,
+    "unassigned_origin_retained": 507
+  },
+  "replay": {
+    "actual_cells": 3847,
+    "fixture_cells": 3847,
+    "mismatched_cells": 0,
+    "cases": [
+      {
+        "name": "All delivered",
+        "filters": {},
+        "orders": 96203,
+        "late": 6531,
+        "late_rate": 0.06788769580990198,
+        "pass": true,
+        "expected_orders": 96203,
+        "expected_late": 6531
+      },
+      {
+        "name": "Seller SP and customer RJ",
+        "filters": {
+          "seller": "SP",
+          "customer": "RJ"
+        },
+        "orders": 8111,
+        "late": 1152,
+        "late_rate": 0.14202934286771052,
+        "pass": true,
+        "expected_orders": 8111,
+        "expected_late": 1152
+      },
+      {
+        "name": "March 2018 purchases",
+        "filters": {
+          "month": "2018-03"
+        },
+        "orders": 7003,
+        "late": 1328,
+        "late_rate": 0.18963301442239042,
+        "pass": true,
+        "expected_orders": 7003,
+        "expected_late": 1328
+      },
+      {
+        "name": "March 2018 and SP to RJ",
+        "filters": {
+          "month": "2018-03",
+          "seller": "SP",
+          "customer": "RJ"
+        },
+        "orders": 588,
+        "late": 248,
+        "late_rate": 0.4217687074829932,
+        "pass": true,
+        "expected_orders": 588,
+        "expected_late": 248
+      },
+      {
+        "name": "Jan-Aug 2017",
+        "filters": {
+          "lo": "2017-01",
+          "hi": "2017-08"
+        },
+        "orders": 21997,
+        "late": 769,
+        "late_rate": 0.034959312633540934,
+        "pass": true,
+        "expected_orders": 21997,
+        "expected_late": 769
+      },
+      {
+        "name": "Jan-Aug 2018",
+        "filters": {
+          "lo": "2018-01",
+          "hi": "2018-08"
+        },
+        "orders": 52777,
+        "late": 4078,
+        "late_rate": 0.07726850711484169,
+        "pass": true,
+        "expected_orders": 52777,
+        "expected_late": 4078
+      },
+      {
+        "name": "Unassigned seller state",
+        "filters": {
+          "seller": "Unassigned"
+        },
+        "orders": 507,
+        "late": 3,
+        "late_rate": 0.005917159763313609,
+        "pass": true,
+        "expected_orders": 507,
+        "expected_late": 3
+      },
+      {
+        "name": "On-time status only",
+        "filters": {
+          "status": "On time"
+        },
+        "orders": 89672,
+        "late": 0,
+        "late_rate": 0.0,
+        "pass": true,
+        "expected_orders": 89672,
+        "expected_late": 0
+      },
+      {
+        "name": "Late status only",
+        "filters": {
+          "status": "Late"
+        },
+        "orders": 6531,
+        "late": 6531,
+        "late_rate": 1.0,
+        "pass": true,
+        "expected_orders": 6531,
+        "expected_late": 6531
+      },
+      {
+        "name": "Empty intersection (Jan 2017, seller RR, customer SP)",
+        "filters": {
+          "month": "2017-01",
+          "seller": "RR",
+          "customer": "SP"
+        },
+        "orders": 0,
+        "late": 0,
+        "late_rate": null,
+        "pass": true,
+        "expected_orders": 0,
+        "expected_late": 0
+      }
+    ]
+  },
+  "validation_scope": "Independent file, cohort and SQL filter checks; not Power BI Desktop/DAX execution."
+}
