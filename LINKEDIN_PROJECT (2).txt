@@ -1,0 +1,17 @@
+Title
+Late Deliveries, Before and After Arrival | Olist Data Analysis
+
+Description
+An independent analysis of 96,203 delivered Olist orders. I cleaned and joined five source files in Python, checked the totals in SQL, and identified a route with 8.5% of assigned orders but 17.6% of assigned late deliveries. The low-rating gap was 22.9 points with all review timings versus 2.8 after recorded delivery on the same delivery-speed and purchase-quarter mix. This is a descriptive result, not a causal estimate.
+
+Skills
+Data Analysis · Python · SQL · Data Visualization · Data Cleaning
+
+Project link
+Use the URL of this GitHub repository. The source link below is for attribution, not the project link.
+
+Media
+Use Olist_Case_Study.pdf for the full report (or 04_review_timing_sensitivity.png as a preview).
+
+Source
+Olist's Brazilian E-Commerce Public Dataset: https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce (CC BY-NC-SA 4.0).
