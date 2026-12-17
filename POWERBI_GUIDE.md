@@ -1,8 +1,10 @@
 # Rebuild the dashboard in Power BI Desktop (Windows)
 
-**Option A: Open the native project.** Start with the [Power BI Project folder](powerbi/README.md) or [download the complete `.pbip` project ZIP](powerbi/Olist_Delivery_Reliability_PBIP.zip). It is built against Microsoft's official PBIP/PBIR and TMDL schemas, but it has not been opened in Power BI Desktop and needs testing on Windows. Extract the full archive, open the `.pbip`, then refresh the embedded aggregate tables. It is not a `.pbix` or `.pbit` file.
+**Option A: Open the new order-level native project.** Start with [Olist Delivery Intelligence 2.0](powerbi/v2/README.md). It has five visible pages, a route-to-order detail target, and a star schema that imports a separately prepared 96,203-row order-grain CSV. It is built against Microsoft's official PBIP/PBIR and TMDL schemas, but it has not been opened in Power BI Desktop and needs testing on Windows. The public archive does not contain order rows; the v2 guide shows how to produce the CSV and set the local path.
 
-**Option B: Rebuild manually from CSV.** The steps below are a fallback and reference for Windows Power BI Desktop. The [browser dashboard](https://ashrafsharif953.github.io/olist-late-delivery-analysis/) remains available separately.
+**Option B: Use the first aggregate PBIP.** The [original aggregate project](powerbi/README.md) stays available with its embedded aggregate snapshot and one page. It is not the order-level dashboard.
+
+**Option C: Rebuild manually from CSV.** The steps below give the aggregate dashboard model and are a fallback/reference for Windows Power BI Desktop. The [browser dashboard](https://ashrafsharif953.github.io/olist-late-delivery-analysis/) is available separately.
 
 ## Model and source
 

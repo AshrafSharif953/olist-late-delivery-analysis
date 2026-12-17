@@ -4,7 +4,7 @@ An independent data analysis case study using Olist's anonymized Brazilian e-com
 
 **[Open the interactive dashboard](https://ashrafsharif953.github.io/olist-late-delivery-analysis/)** · **[Watch the 2:13 demo](https://ashrafsharif953.github.io/olist-late-delivery-analysis/demo.html)** · [Read the executive summary](EXECUTIVE_SUMMARY.md)
 
-[Full six-page report](Olist_Case_Study.pdf) · [Business recommendations](BUSINESS_RECOMMENDATIONS.md) · [Native Power BI Project](powerbi/README.md) · [Power BI Desktop build guide](POWERBI_GUIDE.md) · [SQL documentation](SQL_DOCS.md)
+[Full six-page report](Olist_Case_Study.pdf) · [Business recommendations](BUSINESS_RECOMMENDATIONS.md) · [Native Power BI Project 2.0](powerbi/v2/README.md) · [Power BI Desktop build guide](POWERBI_GUIDE.md) · [SQL documentation](SQL_DOCS.md)
 
 **Business question:** Where should a marketplace operations team start auditing late deliveries, and how sensitive is the relationship between late arrival and low reviews to when customers answered?
 
@@ -72,7 +72,7 @@ python -m src.build_dashboard
 - `output/review_timing.csv`: receipt timing × estimated day × lateness cross-tab. Structurally empty combinations are absent.
 - `output/summary.json`: review coverage, data exceptions, route shares and fingerprints.
 - Four numbered charts and `Olist_Case_Study.pdf`: findings, methods, recommendations and diagnostic appendix.
-- `powerbi/`: native `.pbip` project source bundle for current Windows Power BI Desktop; schema-checked, not yet tested in Desktop.
+- `powerbi/`: both native `.pbip` source bundles. The v2 model uses private/local order data and has five analysis pages plus a hidden drillthrough target. Schema-checked, not yet tested in Desktop.
 - `docs/`: GitHub Pages dashboard, additive monthly-route CSV, video, captions and transcript. The plotting library is bundled under its own [MIT license](docs/PLOTLY-LICENSE.txt).
 - `.github/workflows/tests.yml`: automated Python tests and a JavaScript syntax check on pushes and pull requests. Tests use the aggregate dashboard fixtures, so CI does not download raw Olist data.
 - `src/analyze.py`: validates unique keys and foreign keys, validates merge cardinality, and reconciles the order, corridor and low-review counts separately in SQLite. Tests cover midnight boundaries, multi-seller origin logic, latest-review selection, key uniqueness and weighting.
