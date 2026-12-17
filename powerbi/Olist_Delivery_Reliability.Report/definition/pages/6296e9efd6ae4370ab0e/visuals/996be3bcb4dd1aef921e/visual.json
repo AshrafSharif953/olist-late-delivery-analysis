@@ -1,0 +1,130 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "name": "996be3bcb4dd1aef921e",
+  "position": {
+    "x": 20,
+    "y": 541,
+    "z": 8000,
+    "height": 141,
+    "width": 600,
+    "tabOrder": 8000
+  },
+  "visual": {
+    "visualType": "barChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Review Sensitivity"
+                    }
+                  },
+                  "Property": "Timing"
+                }
+              },
+              "queryRef": "Review Sensitivity.Timing",
+              "nativeQueryRef": "Answer timing",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Review Sensitivity"
+                    }
+                  },
+                  "Property": "Fixed-mix Gap (pp)"
+                }
+              },
+              "queryRef": "Review Sensitivity.Fixed-mix Gap (pp)",
+              "nativeQueryRef": "Fixed-mix Gap (pp)"
+            }
+          ]
+        },
+        "Tooltips": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Review Sensitivity"
+                    }
+                  },
+                  "Property": "Review Sample Size"
+                }
+              },
+              "queryRef": "Review Sensitivity.Review Sample Size",
+              "nativeQueryRef": "Review Sample Size"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Fixed historical review gap (pp) | unaffected by route filters'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            },
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
