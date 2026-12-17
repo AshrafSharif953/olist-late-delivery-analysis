@@ -29,6 +29,18 @@ Late orders are split by the stage that missed its own deadline, using `order_de
 
 `cost_sensitivity.csv` applies six declared inputs to four observed late populations under low, mid and high cases. Every input is an **illustrative assumption**, never an Olist figure: contact cost per late order (R$0.75 / 1.50 / 3.00), share contacted (50% / 75% / 100%), make-good share (1% / 3% / 6%), make-good cost (R$25 / 35 / 45), incremental churn (2% / 5% / 9%) and lost contribution per churned customer (R$40 / 60 / 80). The model reports cost exposure only. It does not estimate savings, avoided cost, return on investment or the effect of any intervention, and the mid case is not a forecast.
 
+## Transit drivers
+
+`src/transit_drivers.py` uses two more pinned inputs, `olist_geolocation_dataset.csv` and `olist_products_dataset.csv`, both fingerprinted in `data_manifest.json`.
+
+1. **Distance.** Mean latitude and longitude per zip prefix from the geolocation table, then a haversine distance between the customer and the single seller on the order. 94,461 orders (98.2% of the cohort) have one seller and a resolvable distance; orders with several sellers are excluded from distance work only.
+2. **Weight and volume.** Summed product weight and summed length × height × width per order from the products table.
+3. **Seller volume.** Orders per seller in the cohort, joined to the order.
+4. **Promise versus transit.** `promised_days = estimated − purchase` and `actual_days = delivered − purchase`, both calendar days. Each order is compared with the median `actual_days` of its distance band. A late order is "promise too tight" when its promise was shorter than that typical delivery and it still arrived at typical speed; "slow transit" when it arrived slower than typical; "both" when both hold.
+5. **Controlled comparisons.** Late rate by promised window, parcel weight and seller volume is reweighted to the overall distance-band mix, so a difference is not just a difference in geography. Black Friday week is 20 November to 3 December 2017.
+
+Result: the promise is generous (median 15 to 33 days by band against a median delivery of 5 to 18) and only 0.8% of late orders are explained by a promise tighter than typical transit. 97.0% of late orders were slower than typical for their distance, with a median of 7 days past the promise. Late rate rises with distance and weight and barely moves with seller volume; Black Friday and March 2018 move the rate sharply while the promise stays put.
+
 ## Quality checks and scope
 
 Run `python -m src.powerbi_quality --fact raw/olist_powerbi_orders.csv`. The validator checks required cells, duplicate/synthetic order keys, date parsing and order, expected state keys, score bounds, flags and day-count formulas. It writes aggregate QC only. On the pinned extract, zero critical exceptions remained. Review score is blank in 643 orders; 507 origins are unassigned. Delivery duration beyond 90 days is flagged, not deleted: 77 records; maximum 210 days. More than 30 days after estimate: 344 records. Thresholds are review flags, not assumptions that long deliveries are impossible. See [quality results](quality_report.json).

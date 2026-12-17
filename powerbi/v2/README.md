@@ -40,6 +40,10 @@ A late order is split by the stage that missed its own deadline. **22.3%** of la
 
 `cost_sensitivity.csv` applies declared low, mid and high assumptions to the observed late counts: a mid case of R$ 33,827 across all 6,531 late orders. Every input is an illustrative assumption, not an Olist figure, and the model reports exposure only, never savings or ROI. See [limitations](LIMITATIONS.md).
 
+### Promise or slow transit?
+
+`src/transit_drivers.py` adds distance (zip-prefix haversine), parcel weight and volume, seller volume and the promised-versus-actual window. The promise is generous and stretches with distance, and only 0.8% of late orders are explained by a promise tighter than typical transit; 97.0% were slower than typical for their distance, with a median of 7 days past the promise. Black Friday week runs 16.6% late against 6.3% with the promise unchanged. Outputs: `transit_bands.csv`, `transit_causes.csv`, `promise_effect.csv`, `weight_effect.csv`, `seller_size_effect.csv`, `seasonality.csv`, `route_promise.csv`. These drivers are analysed in Python and the dashboard, not in this PBIP model.
+
 ### Windows acceptance checklist
 
 1. Refresh from the local CSV. Check default totals: 96,203 delivered, 6,531 late and 6.8%.

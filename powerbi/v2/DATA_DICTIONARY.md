@@ -56,4 +56,6 @@ The public project stores model definitions and grouped reference data. `Fact Or
 | `Cells` | Whole number | Hidden number of overlapping delivery-day × purchase-quarter strata retained; 66 for these two rows. |
 | `Display Order` | Whole number | Hidden sort key (1 or 2) for `Timing`. |
 
+Two further inputs feed the Python driver analysis only and are not part of the Power BI model: `olist_geolocation_dataset.csv` (zip-prefix coordinates) and `olist_products_dataset.csv` (weight and dimensions). Both are fingerprinted in `data_manifest.json`.
+
 `pOrdersCsvPath` is the Power Query text parameter for the local fact CSV, not a model column. The cost sensitivity table is a separate published output (`cost_sensitivity.csv` and `cost_assumptions.csv`) and is deliberately **not** a model table: every input in it is a stated illustrative assumption, not an Olist figure. Dimensions filter `Fact Orders` one-way via their primary keys. There is no relationship from `Review Sensitivity`. See [cohort and calculations](METHODOLOGY.md).
