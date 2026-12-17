@@ -1,0 +1,19 @@
+/// State from the customer record.
+table 'Customer State'
+	lineageTag: 51b9df9f-28bd-4508-bc2f-f58dbac19896
+
+	column customer_state
+		dataType: string
+		isKey
+		lineageTag: 5aabdfcd-d162-485d-aa2d-3b83bb95ea0a
+		summarizeBy: none
+		sourceColumn: customer_state
+
+	partition 'Customer State' = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("Lc5BDoAgDETRu7D2EoBINFYbyo5w/2tI+l29xUwnHSPEHOa2uEFAnRSdXJz9cIo59XWEilQgk+4omSZgRU9oTrvgATbbnzFmPGicG5/11Zwf", BinaryEncoding.Base64), Compression.Deflate)), {"customer_state"})
+				  , Typed = Table.TransformColumnTypes(Source, {{"customer_state", type text}}, "en-US")
+				in
+				    Typed
